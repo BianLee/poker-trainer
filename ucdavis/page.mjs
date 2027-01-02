@@ -2,6 +2,7 @@
    The look is in style.css and the filters are in list.js. The page itself only holds the first cards, so it opens fast. The
    other cards are in cards.json, which list.js reads right after the start. all.html is a plain list of everyone, for search
    engines and for people without scripts. */
+import {dataPage} from './data.mjs';
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
@@ -121,7 +122,7 @@ ${sites.slice(0, FIRST).map(card).join('\n')}
 <div class="in">
 <p>These are UC Davis students and alumni, found from public pages. Majors and years are added automatically, so some may be missing or wrong.</p>
 <p>Is this you? <a href="${FIX}" target="_blank" rel="noopener">Correct your card</a> or <a href="${REMOVE}" target="_blank" rel="noopener">ask to be taken off</a>. <a href="all.html">Everyone as a plain list</a></p>
-<p>Questions or ideas? <a href="${DISCORD}" target="_blank" rel="noopener">Ask on Discord</a>. <a href="engineering/">How this site was built</a></p>
+<p>Questions or ideas? <a href="${DISCORD}" target="_blank" rel="noopener">Ask on Discord</a>. <a href="data/">The directory in numbers</a>. <a href="engineering/">How this site was built</a></p>
 <p>Not run by or connected to UC Davis. Made by <a href="https://bianlee.me/" target="_blank" rel="noopener">Bian Lee</a>. <a href="../" target="_blank" rel="noopener">More from Bian</a></p>
 </div>
 </footer>
@@ -154,6 +155,8 @@ ${COUNTER}
 </body>
 </html>
 `);
+mkdirSync(new URL('data/', here), {recursive: true});
+writeFileSync(new URL('data/index.html', here), dataPage(sites, {esc, num, DARK, COUNTER, DISCORD}));
 /* How it works, in short. The numbers that change are filled in here. */
 const PICTURES = sites.filter(picture).length, CODE = 'https://github.com/BianLee/bianlee.github.io/tree/main/ucdavis';
 mkdirSync(new URL('engineering/', here), {recursive: true});

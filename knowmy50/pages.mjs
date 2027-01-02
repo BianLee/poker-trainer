@@ -290,7 +290,7 @@ ${credit(g.photo)}<p id="foot"><a href="../">KnowMy50</a> is free, with no ads, 
 `);
 }
 for (const {slug} of HAND) { const f = new URL(slug + '/index.html', here), t = readFileSync(f, 'utf8'); if (!t.includes('<nav id="more"')) throw new Error(slug + ' has no list of games'); writeFileSync(f, t.replace(/<(p|nav) id="more"[\s\S]*?<\/\1>(?=\n(?:<p id|<script|<\/main>))/, () => games(slug))); }
-const sitemap = new URL('../sitemap.xml', here), others = ['knowmy50/press/', '', 'poker-trainer/', 'ucdavis/', 'ucdavis/all.html', 'ucdavis/engineering/', 'fifty-fast/help.html', 'fifty-fast/privacy.html'].map(x => new URL('../' + x, SITE).href);
+const sitemap = new URL('../sitemap.xml', here), others = ['knowmy50/press/', '', 'poker-trainer/', 'ucdavis/', 'ucdavis/all.html', 'ucdavis/engineering/', 'ucdavis/data/', 'fifty-fast/help.html', 'fifty-fast/privacy.html'].map(x => new URL('../' + x, SITE).href);
 // The day a page's own words last changed, for search engines. A code made from the words sits beside it, to see if they did. New links to other games and new ?v= don't count.
 const was = Object.fromEntries([...(existsSync(sitemap) ? readFileSync(sitemap, 'utf8') : '').matchAll(/<loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod><\/url><!-- (\w+) -->/g)].map(([, u, day, code]) => [u, {day, code}]));
 const dated = slug => { const u = SITE + slug + '/', words = readFileSync(new URL(slug + '/index.html', here), 'utf8').replace(/<nav id="more"[\s\S]*?<\/nav>|\?v=\w+/g, ''), code = createHash('md5').update(words).digest('hex').slice(0, 8);
