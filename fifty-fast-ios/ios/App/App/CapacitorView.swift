@@ -200,6 +200,7 @@ final class Slides: NSObject, WKScriptMessageHandler {
     private weak var home: UIView?
     private var old: UIView?, shade: UIView?, bar: UIView?
     private var way = "", mark = 0
+    private var typed = false   // the old screen had the keyboard up
 
     init(_ web: WKWebView, in home: UIView) {
         self.web = web; self.home = home
@@ -224,17 +225,28 @@ final class Slides: NSObject, WKScriptMessageHandler {
     private func hold(_ way: String) {
         stop()
         guard let web, let home, let picture = web.snapshotView(afterScreenUpdates: false) else { return }
+        // With the keyboard up the picture ends above it, so the page's color fills the rest. Otherwise the new screen shows there before it slides.
+        let whole = UIView(frame: home.bounds)
+        whole.backgroundColor = home.backgroundColor
+        whole.isUserInteractionEnabled = false   // a quick tap reaches the new page
         picture.frame.origin = web.convert(.zero, to: home)
-        picture.isUserInteractionEnabled = false   // a quick tap reaches the new page
-        home.insertSubview(picture, aboveSubview: web.superview === home ? web : home.subviews[0])
-        (old, self.way) = (picture, way)
+        whole.addSubview(picture)
+        home.insertSubview(whole, aboveSubview: web.superview === home ? web : home.subviews[0])
+        (old, self.way) = (whole, way)
+        typed = web.bounds.height < home.bounds.height - 1
         let this = mark
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { if this == self.mark, self.shade == nil { self.go(bar: 0) } }   // should the page not answer
     }
 
-    private func go(bar height: CGFloat) {
+    private func go(bar height: CGFloat, tries: Int = 8) {
         guard let web, let home, let old, shade == nil else { return }
         let size = home.bounds.size, phone = size.width <= 600, this = mark
+        if typed, tries > 0 {
+            // The page gets its full height back as the keyboard leaves, and needs a moment to draw it.
+            let full = web.bounds.height >= size.height - 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + (full ? 0.06 : 0.04)) { if this == self.mark { self.go(bar: height, tries: full ? 0 : tries - 1) } }
+            return
+        }
         let shade = UIView(frame: home.bounds)
         shade.backgroundColor = .black; shade.isUserInteractionEnabled = false; shade.alpha = 0
         self.shade = shade
