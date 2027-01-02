@@ -96,7 +96,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   const covers = () => coversLeft().forEach(showCover);
   // One at a time while the start page is open, so that the topics open with their photos in place.
   // A first visit loads only the groups (`again` is asked at the start); the topics in them wait for Learn to open.
-  const again = !!navigator.serviceWorker?.controller, soon = () => coversLeft(again);
+  const again = !!(navigator.serviceWorker?.controller || window.Capacitor), soon = () => coversLeft(again);
   async function coversAhead() { for (let i; (i = soon()[0]);) { showCover(i); await i.decode().catch(() => {}); } }
   // From a state to its capitol's card, and Back to the same place.
   function hallLink(e, id) {

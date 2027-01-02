@@ -94,7 +94,8 @@ if (only === 'film') {   // the ways between screens, one after the other with a
   scrollTo(0, 0); await sleep(500);
   for (const t of ['learn', 'places', 'stats', 'home', 'places', 'home']) await step('tab ' + t, `[data-tab=${t}]`);
   await step('tab learn', '[data-tab=learn]'); await step('deck', '#decks button'); await step('card', '#decks button'); await step('back', '#back'); await step('back', '#back'); await step('tab home', '[data-tab=home]');
-  await step('group', '[data-open=photos],#groups button:nth-of-type(2)'); await step('mode', '#mode-flags'); await step('back', '#back'); await step('group back', '#group-back');
+  await step('group', '[data-open=photos],#groups button:nth-of-type(2)'); await step('mode', '#mode-flags'); await step('round', '#levels button, dialog[open] .chip', 2500); await step('back', '#back'); await step('to the start', '#back'); await step('group back', '#group-back');
+  await step('place', '[data-tab=places]'); await step('state', '#places-rows button'); await step('places back', '#places-back'); await step('tab home', '[data-tab=home]'); await step('account', '#login', 1500); await step('account back', '#account-back');
   await log('film ends'); await ask('film/stop');
 }
 if (only === 'swipes') {   // the swipe back, by the app's own code but without a finger (Finger in the workflow): from every screen, half ones, quick ones, then any order

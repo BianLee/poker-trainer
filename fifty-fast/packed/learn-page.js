@@ -82,7 +82,7 @@ const coverOf = d => ({photo: d.cover || d.cards[0].photo, flags: d.flags || d.c
 const showCover = i => { i.src = i.dataset.src; i.removeAttribute('data-src'); };
 const coversLeft = (all = true) => [...$('topics').querySelectorAll(`${all ? '' : ':is(#decks,#start-with) '}img[data-src]`)];
 const covers = () => coversLeft().forEach(showCover);
-const again = !!navigator.serviceWorker?.controller, soon = () => coversLeft(again);
+const again = !!(navigator.serviceWorker?.controller || window.Capacitor), soon = () => coversLeft(again);
 async function coversAhead() { for (let i; (i = soon()[0]);) { showCover(i); await i.decode().catch(() => {}); } }
 function hallLink(e, id) {
 const b = document.createElement('button'); b.type = 'button'; b.textContent = e.textContent; b.setAttribute('aria-label', `See ${S[id].n}’s capitol`);

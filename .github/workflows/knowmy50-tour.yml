@@ -73,7 +73,7 @@ jobs:
               func say(_ t: String) { m.webView?.evaluateJavaScript("FINGER(\(t))") }
               guard swipe.ready else { return say("{refused:true}") }
               Task { @MainActor in
-                let before = home.subviews.count; swipe.begin(); let pictured = home.subviews.count > before; var most = 0.0, last: [UInt8] = []
+                swipe.slides?.stop(); let before = home.subviews.count; swipe.begin(); let pictured = home.subviews.count > before; var most = 0.0, last: [UInt8] = []
                 for k in 1...6 { swipe.move(wide * to * Double(k) / 6); try? await Task.sleep(nanoseconds: 16_000_000); most = max(most, blank(look())) }
                 if hold > 0 { try? await Task.sleep(nanoseconds: UInt64(hold * 1e6)) }
                 swipe.end(wide * to, speed: speed); let t = Date(); var ms = 0, full: [UInt8]? = nil, prev = look()
