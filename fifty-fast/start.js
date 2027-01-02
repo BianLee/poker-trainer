@@ -154,9 +154,9 @@ const START = (() => {
     last = name;
     for (const b of $('tabs').querySelectorAll('button')) b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   }
-  // Going back from a round, or from its result, returns to its group, or on wider screens to the same place on the page.
+  // Going back from a round, or from its result, returns to the group it was opened from, or else to the same place on the page.
   let y = 0; addEventListener('click', () => { if (document.body.classList.contains('home')) y = scrollY; }, true);
-  const reopen = () => { if (!phone.matches) scrollTo(0, y); else if (from) open(from); };
+  const reopen = () => { if (phone.matches && from) open(from); else scrollTo(0, y); };
   const cover = (k, [title, note]) => `${artOf(k)}<span>${title}<small>${note}</small></span>`, color = k => `style="background:${ART[k][0]}"`;
   const GO = '<svg class="now" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>';   // these start at once
   function drawGroups() {
