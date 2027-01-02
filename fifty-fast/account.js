@@ -147,7 +147,7 @@ function played() {
 }
 // Shows progress that came from another device, unless the player is busy with something.
 function refresh() {
-  if (document.querySelector('dialog[open]:not(#account-box)')) return;
+  if (document.querySelector('dialog[open]')) return;
   document.dispatchEvent(new CustomEvent('progress-changed'));
 }
 
@@ -197,8 +197,17 @@ const privacy = () => { const a = make('a', 'Privacy'); a.href = 'privacy.html';
 const offer = press('Save your progress', 'bare', () => open('up')); offer.id = 'account-offer'; $('key').after(offer);
 const log = press('Save it to an account', 'bare', () => open('up')); log.id = 'account-places'; $('places-note').before(log);
 const keep = press('Save them to an account', 'bare', () => open('up')); keep.id = 'account-stats'; $('stats-where').after(' ', keep);
-const box = make('dialog'); box.id = 'account-box'; box.setAttribute('aria-labelledby', 'account-title'); document.body.append(box); const x = START.closer(box);
-box.addEventListener('click', e => { if (e.target === box) box.close(); });
+// A page of its own, over whatever screen is up, which waits underneath as it was. data-account on the page hides that screen (account.css), and
+// app.js counts it as a step, so the phone's own way back works too. Deleting the account is a step further in.
+const root = document.documentElement, page = make('section'), inside = make('div'); page.id = 'account-box'; page.hidden = true; page.setAttribute('aria-labelledby', 'account-title');
+const back = press('Back', 'bare arrow', () => root.dataset.account === 'delete' && active() ? account() : close()); back.id = 'account-back';
+page.append(back, inside); $('app').append(page);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !page.hidden && !document.querySelector('dialog[open]')) back.click(); });
+let y = 0, under = '', opener = null;   // the screen underneath, how far down it was, and what was pressed there
+function close() {
+  if (page.hidden) return;
+  page.hidden = true; inside.replaceChildren(); delete root.dataset.account; scrollTo(0, document.body.className === under ? y : 0); opener?.focus({preventScroll: true});
+}
 
 // Some browsers save nothing: their storage is full, or turned off.
 const saves = () => { try { put('trial', 1); put('trial'); return true; } catch { return false; } };
@@ -210,24 +219,27 @@ function draw() {
   log.hidden = keep.hidden = on || !ok; START.who(on);
   $('places-where').textContent = on ? 'Your log is saved to your account. Only you can see it.' : ok ? 'Your log is saved on this device only.' : LOST_ON_CLOSE;
   $('stats-where').textContent = note || (on ? how() : a?.out === 'expired' ? 'You were signed out. Sign in again to keep saving your progress. Nothing here is lost.' : ok ? 'Your stats are saved on this device only.' : LOST_ON_CLOSE);
-  if (box.open && box.dataset.kind === 'account') on ? account() : box.close();
+  if (!page.hidden && page.dataset.kind === 'account') on ? account() : close();
 }
 const how = () => state === 'newer' ? 'Close the game and open it again to get the latest version, then your progress will save.' : state === 'saving' ? 'Saving your progress…'
   : state === 'failed' ? navigator.onLine ? 'Not saved yet. The game will keep trying.' : 'Not saved yet. It will be saved when you’re back online.' : held ? 'Your latest answers will be saved to your account in a few minutes.' : 'Your progress is saved to your account.';
 function fill(kind, ...parts) {
-  const inner = make('div'); inner.append(...parts); inner.firstChild.id = 'account-title';
-  box.dataset.kind = kind; box.replaceChildren(inner, x); if (!box.open) box.showModal();
+  const fresh = page.hidden || page.dataset.kind !== kind, title = parts[0]; title.id = 'account-title'; title.tabIndex = -1;
+  if (page.hidden) { y = scrollY; under = document.body.className; opener = document.activeElement; page.hidden = false; }
+  page.dataset.kind = kind; inside.replaceChildren(...parts); root.dataset.account = kind === 'delete' ? kind : '';
+  if (fresh) { scrollTo(0, 0); title.focus({preventScroll: true}); }
 }
+const heading = text => { const h = make('h2', text); h.setAttribute('aria-level', 1); return h; };
 // Who is signed in, and the way out. Opened by the profile icon.
 let leaving = false;
 function account() {
-  const {who} = get('account'), out = press(leaving ? 'Signing out…' : 'Sign out', 'other', async () => { leaving = true; account(); await leave(); leaving = false; box.close(); });
+  const {who} = get('account'), out = press(leaving ? 'Signing out…' : 'Sign out', 'other', async () => { leaving = true; account(); await leave(); leaving = false; close(); });
   const saved = make('p', how()), foot = make('div', '', 'foot'); saved.setAttribute('role', 'status'); out.disabled = leaving;
   foot.append(press('Delete account', 'bare', () => open('delete')), privacy());
-  fill('account', make('h3', 'Your account'), make('p', email || (who.includes('@') ? who : ''), 'who'), saved, out, foot);
+  fill('account', heading( 'Your account'), make('p', email || (who.includes('@') ? who : ''), 'who'), saved, out, foot);
 }
-const tell = (title, text) => fill('told', make('h3', title), make('p', text));
-// The box: making an account ('up'), signing in ('in'), or deleting one ('delete').
+const tell = (title, text) => fill('told', heading(title), make('p', text), press('Done', 'go', close));
+// The page: making an account ('up'), signing in ('in'), or deleting one ('delete').
 const PROBLEMS = {
   email_address_invalid: 'That email address doesn’t look right.', validation_failed: 'That email address doesn’t look right.',
   user_already_exists: 'That email already has an account. Choose “I have an account” to sign in.', email_exists: 'That email already has an account. Choose “I have an account” to sign in.',
@@ -244,10 +256,11 @@ const LEAST = 8;   // characters in a new password
 function open(kind, address = '') {
   note = '';
   const up = kind === 'up', del = kind === 'delete', form = make('form'), email = make('input'), pass = make('input'), nick = make('input'), say = make('p'), go = make('button', del ? 'Delete account' : up ? 'Create account' : 'Sign in', 'go');
-  const title = make('h3', del ? 'Delete your account?' : up ? 'Save your progress' : 'Sign in'); say.setAttribute('role', 'status');
-  Object.assign(email, {type: 'email', name: 'email', autocomplete: 'username', ariaLabel: 'Email', placeholder: 'Email', value: address});
-  Object.assign(pass, {type: 'password', name: 'password', autocomplete: up ? 'new-password' : 'current-password', ariaLabel: 'Password', placeholder: up ? `Password, ${LEAST} or more characters` : 'Password'});
-  Object.assign(nick, {type: 'text', name: 'nickname', autocomplete: 'nickname', maxLength: 20, ariaLabel: 'Name for the leaderboard, optional', placeholder: 'Leaderboard name (optional)'});
+  const title = heading(del ? 'Delete your account?' : up ? 'Create your account' : 'Sign in'); say.setAttribute('role', 'status');
+  Object.assign(email, {type: 'email', name: 'email', autocomplete: 'username', value: address});
+  Object.assign(pass, {type: 'password', name: 'password', autocomplete: up ? 'new-password' : 'current-password'});
+  Object.assign(nick, {type: 'text', name: 'nickname', autocomplete: 'nickname', maxLength: 20});
+  const field = (text, input, line = input) => { const l = make('label', text), f = make('div'); l.htmlFor = input.id = 'account-' + input.name; f.append(l, line); return f; };
   // A forgotten password can't be reset yet, so a typing mistake while signing up would lock the player out. Showing it lets them check.
   const look = make('div', '', 'look'), eye = press('Show', 'bare', () => {
     const shown = pass.type === 'password'; pass.type = shown ? 'text' : 'password';
@@ -279,20 +292,21 @@ function open(kind, address = '') {
         // The account is made by now, so a name that can't be used only means choosing another on the leaderboard.
         const wrong = up && nick.value.trim() ? await rename(nick.value).catch(() => 'That name wasn’t saved.') : '';
         state = ''; draw(); sync().then(() => document.dispatchEvent(new Event('account-changed')));
-        return wrong ? tell('Your account is ready', `${wrong} You can choose a name on the leaderboard, in Stats.`) : box.close();
+        return wrong ? tell('Your account is ready', `${wrong} You can choose a name on the leaderboard, in Stats.`) : close();
       }
     } catch (e) { stop(!navigator.onLine ? 'No connection. Check your internet and try again.' : PROBLEMS[e.code] || 'That didn’t work. Please try again.'); draw(); }
     go.disabled = false;
   });
-  form.append(...(del ? [] : up ? [email, look, nick] : [email, look]), go);
+  form.append(...(del ? [] : up ? [field('Email', email), field(`Password, ${LEAST} or more characters`, pass, look), field('Leaderboard name, optional', nick)] : [field('Email', email), field('Password', pass, look)]), go);
   const parts = [title, make('p', del ? 'This erases your account, the progress saved in it and your place on the leaderboard. It can’t be undone. Progress on this device stays.'
-    : up ? 'Create an account and your streak, scores, Learn progress and places will be the same on every device. What you’ve done here is included.'
+    : up ? 'Your streak, scores, Learn progress and places will be the same on every device. What you’ve done here is included.'
     : 'What you’ve done on this device is added to your account.'), form, say];
-  if (up) parts.push(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet. Everyone can see your leaderboard name and daily game points, but not your email.', 'small'));
   if (!del) parts.push(press(up ? 'I have an account' : 'Create an account', 'other', () => open(up ? 'in' : 'up', email.value)));
+  if (up) parts.push(make('p', 'Keep your password somewhere safe. We can’t reset it for you yet. Everyone can see your leaderboard name and daily game points, but not your email.', 'small'));
   if (up) parts.push(privacy());
   fill(kind, ...parts);
-  if (!del) (address ? pass : email).focus();
+  // On a phone the keyboard would come up over a page that is still sliding in, so there it waits for a tap.
+  if (!del && !matchMedia('(pointer:coarse)').matches) (address ? pass : email).focus();
 }
 
 // What the leaderboard (board.js) needs. Reading it takes no account, so Supabase's library loads only for players who have one.

@@ -13,14 +13,14 @@ let left = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { left = Date.now(); return; }
   const away = left && (Date.now() - left > 36e5 || new Date(left).toDateString() !== new Date().toDateString());
-  if (away && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload();
+  if (away && document.body.classList.contains('home') && !document.querySelector('dialog[open]') && !('account' in root.dataset)) location.reload();
 });
 
 // Left open past midnight, the start page would still show yesterday's game. It waits for a quiet moment: loading again just as the
 // player picks a mode would lose the tap.
 const opened = START.today();
 let touched = 0; for (const e of ['pointerdown', 'keydown', 'scroll']) addEventListener(e, () => { touched = Date.now(); }, {capture: true, passive: true});
-setInterval(() => { if (START.today() !== opened && Date.now() - touched > 2e4 && !document.hidden && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload(); }, 6e4);
+setInterval(() => { if (START.today() !== opened && Date.now() - touched > 2e4 && !document.hidden && document.body.classList.contains('home') && !document.querySelector('dialog[open]') && !('account' in root.dataset)) location.reload(); }, 6e4);
 
 /* ---------- addresses ---------- */
 // Every mode and page has its own address under /knowmy50/, and there is a real page at each, made by ../knowmy50/pages.mjs, so a link to it or
@@ -55,6 +55,7 @@ const TAB_OF = {topics: 1, places: 1, stats: 1};
 let trail = ['home'];   // the screens that lead to the one that is up, which is the last
 const shownNow = () => {   // not a function called screen: that would replace the browser's own
   const is = c => document.body.classList.contains(c);
+  if ('account' in root.dataset) return root.dataset.account || 'account';   // signing in and the account (account.js), over any screen
   return is('home') ? root.dataset.group ? 'group' : 'home' : is('topics') ? is('shelf') ? 'shelf' : 'topics' : is('learn') ? 'card' : is('inside') ? 'inside' : ['dare', 'places', 'stats', 'end'].find(is) || 'play';
 };
 // Brings the trail up to date and says how the screen changed, for the iPhone app's motion.js: push (further in), pop (back), rise (the result) or fade (beside it).
@@ -96,14 +97,14 @@ addEventListener('popstate', e => {
   for (let was = Infinity; level() > deep && level() < was;) {   // a round with answers goes to its result first, which is no step back
     was = level();
     const box = document.querySelector('dialog[open]');
-    if (box) box.close(); else ([$('group-back'), $('back'), $('places-back')].find(b => b.checkVisibility()) || $('menu')).click();
+    if (box) box.close(); else ([$('account-back'), $('group-back'), $('back'), $('places-back')].find(b => b?.checkVisibility()) || $('menu')).click();
     moved();
   }
   steps(); swiped = false;
 });
 history.scrollRestoration = 'manual';   // game.js puts the start page back where it was
 const screens = new MutationObserver(steps);
-screens.observe(document.body, {attributeFilter: ['class']}); screens.observe(root, {attributeFilter: ['data-group', 'data-going']});
+screens.observe(document.body, {attributeFilter: ['class']}); screens.observe(root, {attributeFilter: ['data-group', 'data-going', 'data-account']});
 new MutationObserver(steps).observe(document.body, {attributeFilter: ['open'], subtree: true}); steps();   // pop-ups. An observer watches one element in one way only
 
 /* ---------- keyboard ---------- */

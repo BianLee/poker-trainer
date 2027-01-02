@@ -1,14 +1,19 @@
-/* The Sign in button or profile icon, and the box it opens. */
-#account-box .small{font-size:var(--t-note);overflow-wrap:anywhere}
-#account-box a{color:inherit;text-underline-offset:4px;line-height:var(--l-button);padding:13px 0 11px}
-#account-box .who{font-weight:500;margin-bottom:4px;overflow-wrap:anywhere}#account-stats{display:block}
-/* Deleting an account stays possible, but well away from the buttons people come here for. */
-#account-box .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--rule);margin-top:12px;padding-top:4px;font-size:var(--t-note)}#account-box .foot>*{font-size:inherit;margin:0}
-#account-box button{display:block}#account-box p{margin-bottom:16px;text-wrap:pretty}#account-box p:empty{display:none}
-#account-box .go{width:100%;font-size:var(--t-body);padding:var(--p-button);margin-bottom:12px}
-#account-box a{display:inline-block;margin-bottom:8px}
-#account-box form{display:grid;gap:12px;margin:0 0 12px}#account-box form .go{margin:0}#account-box input{width:100%;font-size:var(--t-title);height:var(--h-input)}
-#account-box .look{position:relative}#account-box .look input{padding-right:72px}#account-box .look button{position:absolute;inset:0 0 0 auto;margin:0;padding:3px 16px 0;font-size:var(--t-note)}
+/* The profile icon, and the page it opens: signing in, making an account, or the account itself. It has the top line and the margins of every other
+   page, and its text and boxes in one narrow column. */
 #login{flex:none;background:none;width:44px;min-height:44px;padding:0;margin-right:-10px;display:grid;place-items:center}
-body:not(.home,.topics,.places,.stats) #login{display:none}#account-box .other{width:100%}
-#account-box>div:has(>:is(a,.foot):last-child){padding-bottom:8px}#account-box form:has(+p:empty:last-child){margin-bottom:0}
+body:not(.home,.topics,.places,.stats) #login{display:none}#account-stats{display:block}
+[data-account] body #app{display:flow-root;padding-bottom:calc(24px + env(safe-area-inset-bottom))}[data-account] :is(#tabs,#app>:not(#account-box)){display:none!important}   /* the screen underneath */
+#account-back{display:block;margin:calc((var(--h-top) - var(--h-button))/2) 0}
+#account-box>div{max-width:400px;margin:12px auto 0}
+#account-title{margin-bottom:12px;outline:none}#account-box p{text-wrap:pretty}#account-box p:empty{display:none}
+#account-box form{display:grid;gap:16px;margin-top:24px}
+#account-box label{display:block;font-size:var(--t-note);line-height:var(--l-note);margin-bottom:8px}
+#account-box input{width:100%;font-size:var(--t-title);height:var(--h-input)}#account-box input:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+#account-box .look{position:relative}#account-box .look input{padding-right:72px}#account-box .look button{position:absolute;inset:0 0 0 auto;padding:3px 16px 0;font-size:var(--t-note)}
+#account-box :is(.go,.other){display:block;width:100%;min-height:var(--h-input)}#account-box form .go{margin-top:8px}#account-box>div>*+:is(.go,.other){margin-top:24px}
+#account-box form+[role=status]:not(:empty){margin-top:12px}#account-box form~.other{margin-top:12px}
+#account-box .small{font-size:var(--t-note);margin-top:24px}
+#account-box a{display:inline-block;color:inherit;font-size:var(--t-note);text-underline-offset:4px;line-height:var(--l-button);padding:13px 0 11px}
+#account-box .who{font-weight:500;margin-bottom:4px;overflow-wrap:anywhere}
+/* Deleting an account stays possible, but well away from the buttons people come here for. */
+#account-box .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:32px;padding-top:4px;border-top:1px solid var(--rule);font-size:var(--t-note)}#account-box .foot button{font-size:inherit}

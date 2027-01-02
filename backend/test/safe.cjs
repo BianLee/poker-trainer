@@ -13,7 +13,7 @@ const rpc=(f,t,o={})=>api('/rest/v1/rpc/'+f,t,{method:'POST',body:JSON.stringify
  const b=await chromium.launch(),id=Date.now();
  const dev=async()=>{const c=await b.newContext({viewport:{width:1200,height:850},serviceWorkers:'block'});await c.route('**/cloud-config.js*',r=>r.fulfill({contentType:'text/javascript',body:CFG}));const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));await p.goto(U);return p};
  const get=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem('fifty-fast-'+k)),k);
- const sign=async(p,who,up)=>{await p.click('#login');if(up)await p.click('#account-box .other');await p.fill('#account-box [type=email]',who+'@example.com');await p.fill('#account-box [type=password]','pass-'+who);if(up)await p.fill('#account-box [name=nickname]',who);await p.click('#account-box .go');await p.waitForFunction(()=>!document.querySelector('#account-box').open);await p.waitForFunction(()=>JSON.parse(localStorage['fifty-fast-account']||'{}').at)};
+ const sign=async(p,who,up)=>{await p.click('#login');if(up)await p.click('#account-box .other');await p.fill('#account-box [type=email]',who+'@example.com');await p.fill('#account-box [type=password]','pass-'+who);if(up)await p.fill('#account-box [name=nickname]',who);await p.click('#account-box .go');await p.waitForFunction(()=>!document.querySelector('#account-box').checkVisibility());await p.waitForFunction(()=>JSON.parse(localStorage['fifty-fast-account']||'{}').at)};
  // one more right answer to a made-up question, or n
  const answer=(p,q,n=1)=>p.evaluate(([q,n])=>{const s=JSON.parse(localStorage['fifty-fast-stats']||'{"v":1,"q":{},"lists":{},"days":{},"long":0}'),x=s.q[q]||[0,0,0,0,0,0];s.q[q]=[x[0]+n,x[1]+n,x[2]+n,1,Date.now(),0];localStorage['fifty-fast-stats']=JSON.stringify(s)},[q,n]);
  const count=async(p,q)=>(await get(p,'stats')).q[q]?.[0]||0;
@@ -82,10 +82,10 @@ const rpc=(f,t,o={})=>api('/rest/v1/rpc/'+f,t,{method:'POST',body:JSON.stringify
   assert.equal(sql(`select data#>>'{progress,stats,q,x|y,0}' from public.progress where player='${ua}'`),String(n+5));
  });
  await check('signing out without a connection keeps progress and removes the sign-in',async()=>{
-  const n=await count(a,'x|y');await a.context().setOffline(true);await answer(a,'x|y',2);await a.click('#login');await a.click('text=Sign out');await a.waitForFunction(()=>!document.querySelector('#account-box').open);
+  const n=await count(a,'x|y');await a.context().setOffline(true);await answer(a,'x|y',2);await a.click('#login');await a.click('text=Sign out');await a.waitForFunction(()=>!document.querySelector('#account-box').checkVisibility());
   assert.equal(await count(a,'x|y'),n+2);assert(!await a.evaluate(()=>localStorage['knowmy50-session']),'the sign-in is still in the browser');
   await a.context().setOffline(false);await sign(a,bob);assert.equal(await count(a,'x|y'),0);assert.equal(await count(a,'secret of bob|y'),2);
-  await a.click('#login');await a.click('text=Sign out');await a.waitForFunction(()=>!document.querySelector('#account-box').open);await sign(a,ann);await sync(a);assert.equal(await count(a,'x|y'),n+2);assert.equal(await count(a,'secret of bob|y'),0);
+  await a.click('#login');await a.click('text=Sign out');await a.waitForFunction(()=>!document.querySelector('#account-box').checkVisibility());await sign(a,ann);await sync(a);assert.equal(await count(a,'x|y'),n+2);assert.equal(await count(a,'secret of bob|y'),0);
  });
  await check('progress of a kind this copy of the game doesn\'t know stays in the account',async()=>{
   sql(`update public.progress set data=jsonb_set(jsonb_set(data,'{progress,future}','{"k":1}'),'{progress,stats,later}','5') where player='${ua}'`);

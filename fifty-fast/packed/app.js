@@ -9,11 +9,11 @@ let left = 0;
 document.addEventListener('visibilitychange', () => {
 if (document.hidden) { left = Date.now(); return; }
 const away = left && (Date.now() - left > 36e5 || new Date(left).toDateString() !== new Date().toDateString());
-if (away && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload();
+if (away && document.body.classList.contains('home') && !document.querySelector('dialog[open]') && !('account' in root.dataset)) location.reload();
 });
 const opened = START.today();
 let touched = 0; for (const e of ['pointerdown', 'keydown', 'scroll']) addEventListener(e, () => { touched = Date.now(); }, {capture: true, passive: true});
-setInterval(() => { if (START.today() !== opened && Date.now() - touched > 2e4 && !document.hidden && document.body.classList.contains('home') && !document.querySelector('dialog[open]')) location.reload(); }, 6e4);
+setInterval(() => { if (START.today() !== opened && Date.now() - touched > 2e4 && !document.hidden && document.body.classList.contains('home') && !document.querySelector('dialog[open]') && !('account' in root.dataset)) location.reload(); }, 6e4);
 /* ---------- addresses ---------- */
 const ADDRESS = {
 daily: 'daily-us-geography-game', find: 'us-states-map-quiz', all: 'name-all-50-states', caps: 'state-capitals-quiz', mystery: 'guess-the-state', list: 'us-states-lists-quiz',
@@ -38,6 +38,7 @@ const TAB_OF = {topics: 1, places: 1, stats: 1};
 let trail = ['home'];
 const shownNow = () => {
 const is = c => document.body.classList.contains(c);
+if ('account' in root.dataset) return root.dataset.account || 'account';
 return is('home') ? root.dataset.group ? 'group' : 'home' : is('topics') ? is('shelf') ? 'shelf' : 'topics' : is('learn') ? 'card' : is('inside') ? 'inside' : ['dare', 'places', 'stats', 'end'].find(is) || 'play';
 };
 function follow() {
@@ -75,14 +76,14 @@ if (level() > deep) noLink();
 for (let was = Infinity; level() > deep && level() < was;) {
 was = level();
 const box = document.querySelector('dialog[open]');
-if (box) box.close(); else ([$('group-back'), $('back'), $('places-back')].find(b => b.checkVisibility()) || $('menu')).click();
+if (box) box.close(); else ([$('account-back'), $('group-back'), $('back'), $('places-back')].find(b => b?.checkVisibility()) || $('menu')).click();
 moved();
 }
 steps(); swiped = false;
 });
 history.scrollRestoration = 'manual';
 const screens = new MutationObserver(steps);
-screens.observe(document.body, {attributeFilter: ['class']}); screens.observe(root, {attributeFilter: ['data-group', 'data-going']});
+screens.observe(document.body, {attributeFilter: ['class']}); screens.observe(root, {attributeFilter: ['data-group', 'data-going', 'data-account']});
 new MutationObserver(steps).observe(document.body, {attributeFilter: ['open'], subtree: true}); steps();
 /* ---------- keyboard ---------- */
 const view = window.visualViewport;
