@@ -104,13 +104,11 @@ const where = () => {
   const now = {step: step(), may: !document.body.classList.contains('play') && !document.querySelector('dialog[open]')}, key = JSON.stringify(now);
   if (key !== told) { told = key; tell(now); }
 };
-// The picture shows what is on the screen at that moment. While a screen still slides, or for a second step in the same moment, it would be a wrong one.
-const push = history.pushState, spots = []; let moving = 0, pushed = false, spot = 0;
+// The picture shows what is on the screen at that moment. For a second step in the same moment it would be a wrong one.
+const push = history.pushState, spots = []; let pushed = false, spot = 0;
 addEventListener('scroll', () => { spot = scrollY; }, {passive: true});   // comes a frame later, so a screen that is being left still has its own
-new MutationObserver(() => { if (!root.dataset.move) moving = performance.now(); }).observe(root, {attributes: true, attributeFilter: ['data-move']});
 history.pushState = function (...a) {
-  const still = !root.dataset.move && performance.now() - moving > 50 && !$('app').getAnimations().some(a => a.startTime !== null);   // the one that begins in this very moment doesn't show yet
-  tell({left: step(), whole: still && !pushed}); if (!pushed) spots[step()] = spot; pushed = true; requestAnimationFrame(() => pushed = false);
+  tell({left: step(), whole: !pushed}); if (!pushed) spots[step()] = spot; pushed = true; requestAnimationFrame(() => pushed = false);
   push.apply(this, a); where();
 };
 window.SWIPED = false;   // app.js: has the player seen the way back already?

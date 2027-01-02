@@ -82,7 +82,7 @@ function LearnPage({S, path, figures, whole, held, idOf, fmt, ids, load, save, s
   function fifty() {
     if ($('fifty').firstChild) return;
     $('fifty').replaceChildren(...DECKS.states.cards.map((c, i) => [S[c.state].n, c.state, i]).sort(([a], [b]) => a.localeCompare(b)).map(([name, id, i]) => {
-      const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<img src="${flagUrl(id)}" alt="" loading="lazy" decoding="async"><span>${name}</span>`;
+      const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<img src="${flagUrl(id)}" alt=""${window.Capacitor ? '' : ' loading="lazy"'} decoding="sync"><span>${name}</span>`;
       b.addEventListener('click', () => { y = scrollY; learn('states', i); }); return b;
     }));
   }

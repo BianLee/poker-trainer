@@ -10,8 +10,6 @@ const log = text => fetch('http://localhost:8199/log', {method: 'POST', body: te
 addEventListener('error', e => log(`ERROR ${e.message || 'file ' + (e.target.src || e.target.href)} ${e.filename || ''}:${e.lineno || ''}`), true);
 addEventListener('unhandledrejection', e => log('ERROR promise ' + (e.reason?.message || e.reason)));
 const shown = e => e && e.getClientRects().length > 0, until = async (f, s = 20) => { for (const end = Date.now() + s * 1e3; Date.now() < end; await wait(100)) if (f()) return true; log('ERROR never came: ' + f); return false; };
-const click = HTMLElement.prototype.click;   // the tour's own taps count as a finger's in motion.js, but not the one it passes on
-HTMLElement.prototype.click = function () { window.TAP = !/motion\.js/.test(new Error().stack) && !window.GOING; try { click.call(this); } finally { window.TAP = false; } };
 let n = 0;
 async function look(name) {
   await wait(1200);
@@ -80,7 +78,7 @@ if (only === 'ends') {   // pulled past the end and the top of every long page, 
     const got = new Promise(d => window.PULLED = d), bar = $$('#tabs'), far = o.far || 110; window.webkit.messageHandlers.pull.postMessage({far, steps: 20, hold: 500, bar: shown(bar) && innerWidth <= 600 ? bar.offsetHeight : 0, ...o});
     const r = await Promise.race([got, sleep(25e3)]); if (!o.quiet) await ask(`snap/${String(++n).padStart(2, 0)}-${name}`);
     const want = getComputedStyle(document.body).backgroundColor.match(/\d+/g).join(), near = r && want.split(',').every((v, i) => Math.abs(v - r.color.split(',')[i]) < 8);
-    if (r) r.now = [document.documentElement.dataset.move, document.getAnimations().length, document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.id, Math.round(scrollY), document.documentElement.scrollHeight].join();
+    if (r) r.now = [document.getAnimations().length, document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.id, Math.round(scrollY), document.documentElement.scrollHeight].join();
     await log(`${near ? 'ok' : o.old ? 'as before' : 'WRONG'} ${name}: page ${want} ${JSON.stringify(r)} bar ${bar && Math.round(bar.getBoundingClientRect().bottom)} of ${innerHeight}`); await sleep(3200); };
   for (const mode of ['light', 'dark']) {
     if (document.documentElement.dataset.theme !== mode && !(mode === 'light' && !document.documentElement.dataset.theme)) $$('#theme').click(); await wait(600);
@@ -102,7 +100,6 @@ if (only === 'film') {   // the ways between screens, one after the other with a
 if (only === 'swipes') {   // the swipe back, by the app's own code but without a finger (Finger in the workflow): from every screen, half ones, quick ones, then any order
   const finger = o => window.webkit.messageHandlers.finger.postMessage(o), at = () => `${[...document.body.classList].filter(c => c !== 'new').join('.')}${document.documentElement.dataset.group ? '/' + document.documentElement.dataset.group : ''} ${history.state?.deep || 0} y${Math.round(scrollY)}`;
   let count = 0, wrong = 0; const sums = [];
-  const back = window.SWIPE; window.SWIPE = async seen => { window.GOING = true; try { await back(seen); } finally { window.GOING = false; } };   // the buttons that app.js presses on the way back are no finger's
   const to = window.scrollTo, moves = []; window.scrollTo = function (...a) { moves.push(`to ${a[1]} at ${Math.round(scrollY)}`); return to.apply(this, a); }; addEventListener('scroll', () => moves.push(Math.round(scrollY)));
   const swipe = async (name, {to = .7, speed = 600, want, shot} = {}) => {   // want: the screen it should lead to
     const was = at(), got = new Promise(d => window.FINGER = d); moves.length = 0; finger({to, speed, hold: shot ? 2500 : 0});

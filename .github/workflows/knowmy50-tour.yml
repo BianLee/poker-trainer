@@ -45,9 +45,6 @@ jobs:
           npm ci && npm run sync
           (echo "window.TOUR_MODES = '$PART';"; cat ../../now/fifty-fast-ios/test/tour.js) > ios/App/App/public/tour.js
           [ "$PART" = cold ] || sed -i '' 's#</body>#<script src="tour.js"></script></body>#' ios/App/App/public/index.html
-          # motion.js slides only after a finger's tap; this copy takes the tour's taps too (see TAP in tour.js).
-          [ "$PART" = cold ] || sed -i '' 's/=\([a-z]\)\.isTrusted&&/=(\1.isTrusted||window.TAP)\&\&/' ios/App/App/public/motion.js
-          grep -c 'window.TAP)' ios/App/App/public/motion.js || [ "$PART" = cold ] || [ ! -f ios/App/App/public/motion.js ]
           # The page can turn the device and reach the helper. iPads only turn on request when an app asks for the whole screen, so only this copy does.
           plutil -replace UIRequiresFullScreen -bool YES ios/App/App/Info.plist
           plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' ios/App/App/Info.plist

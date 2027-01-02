@@ -82,10 +82,6 @@ function steps() {
   for (let n = deep + 1; n <= now; n++) history.pushState({deep: n}, '');
   if (now) address();
 }
-// The app's motion.js (../fifty-fast-ios/src) changes the screen a moment after the tap. The step is made during the tap, or going back in that moment would leave the game.
-// If the screen turns out to lead elsewhere, steps() sets it right.
-window.AHEAD = () => { if (!quiet && history.state) history.pushState({deep: (+history.state.deep || 0) + 1}, ''); };
-window.SETTLE = () => steps();
 const noLink = () => { if (location.hash && !document.body.classList.contains('dare')) history.replaceState(history.state, '', location.pathname + location.search); };
 // An iPhone slides the old screen away itself as the player swipes back. Newer versions say so; older ones always do it. The app has its own swipe (native.js) and sets SWIPED.
 const slides = e => window.SWIPED ?? e.hasUAVisualTransition ?? (/iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

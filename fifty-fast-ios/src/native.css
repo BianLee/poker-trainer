@@ -9,26 +9,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 html{overflow-x:clip}   /* so that body clips too, and a screen sliding in never makes the page wider */
 html:has(>.play){overscroll-behavior:none}   /* a question doesn't spring, other pages do */
 
-/* ---------- how screens and pop-ups move ---------- */
-/* Only in the app, Bian's choice, 2 January 2027: the website changes screens at once. motion.js says which way in data-move. On phones a screen slides in over the one before it, as in an iPhone's own apps, and slides away on
-   the way back, while the tabs stay where they are. Wider screens move a little and fade, since sliding a whole computer screen is a lot. */
-:root{--slide:cubic-bezier(.32,.72,0,1);--in:28px;--beneath:0px;--seethrough:0}
-@media(max-width:600px){:root{--in:100%;--beneath:-28%;--seethrough:1}#tabs{view-transition-name:tabs}}
-::view-transition{background:var(--page)}
-::view-transition-group(*){animation-duration:.36s;animation-timing-function:var(--slide)}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-::view-transition-new(tabs):not(:only-child){animation:none;mix-blend-mode:normal}   /* or the photos behind shine through */
-::view-transition-old(tabs),::view-transition-new(tabs),[data-move=fade]::view-transition-group(*){animation-duration:.16s}
-[data-move=push]::view-transition-new(root){animation:come .36s var(--slide) both}
-[data-move=push]::view-transition-old(root){animation:sink .36s var(--slide) both}
-[data-move=pop]::view-transition-new(root){animation:surface .36s var(--slide) both}
-[data-move=pop]::view-transition-old(root){animation:leave .36s var(--slide) both;z-index:1}
-[data-move=fade]::view-transition-new(root){animation:appear .16s ease-out both}
-@keyframes come{from{transform:translateX(var(--in));opacity:var(--seethrough)}}
-@keyframes sink{to{transform:translateX(var(--beneath));opacity:var(--seethrough)}}
-@keyframes surface{from{transform:translateX(var(--beneath));opacity:var(--seethrough)}}
-@keyframes leave{to{transform:translateX(var(--in));opacity:var(--seethrough)}}
-@keyframes appear{from{opacity:0}}
+/* ---------- how pop-ups move ---------- */
+/* Only in the app, Bian's choice, 2 January 2027. Screens are moved by the app itself: motion.js. */
+:root{--slide:cubic-bezier(.32,.72,0,1)}
 /* Pop-ups rise into place and sink away. Browsers that can't do that show them at once. */
 dialog{opacity:0;translate:0 24px;transition:opacity .18s ease-out,translate .18s ease-out,display .18s allow-discrete,overlay .18s allow-discrete}
 dialog[open]{opacity:1;translate:0;transition-duration:.3s;transition-timing-function:var(--slide)}

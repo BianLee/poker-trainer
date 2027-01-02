@@ -55,15 +55,18 @@ public final class ScreenViewController: UIViewController {
     }
 
     // Capacitor turns off the spring at the end of a page, which makes scrolling feel stiff, and leaves out the swipe back from the left edge.
-    private var swipe: SwipeBack?
+    private var swipe: SwipeBack?, slides: Slides?
     private func feelNative(_ webView: WKWebView) {
         webView.scrollView.bounces = true
         swipe = SwipeBack(webView, in: view)
+        slides = Slides(webView, in: view)
+        swipe?.slides = slides
     }
 
     public override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
         swipe?.forget()
+        slides?.stop()
     }
 
     public override var childForStatusBarStyle: UIViewController? { web }
@@ -78,6 +81,7 @@ public final class ScreenViewController: UIViewController {
 final class SwipeBack: NSObject, WKScriptMessageHandler, UIGestureRecognizerDelegate {
     private weak var web: WKWebView?
     private weak var home: UIView?
+    weak var slides: Slides?
     private var pictures: [Int: UIView] = [:]   // of the screens before this one, by their step
     private var step = 0, may = false
     private var stage: UIView?, top: UIView?, under: UIView?, shade: UIView?
@@ -126,6 +130,7 @@ final class SwipeBack: NSObject, WKScriptMessageHandler, UIGestureRecognizerDele
 
     func begin() {
         clear()
+        slides?.stop()
         guard let web, let home else { return }
         // Without a picture the page slides back by itself, which is better than an empty screen.
         guard let under = pictures[step - 1], let now = web.snapshotView(afterScreenUpdates: false) else { return back(shown: false) }
@@ -184,6 +189,98 @@ final class SwipeBack: NSObject, WKScriptMessageHandler, UIGestureRecognizerDele
         stage?.removeFromSuperview()
         (stage, top, under, shade) = (nil, nil, nil, nil)
         (ending, arrived, drawn) = (false, false, false)
+    }
+}
+
+// How a screen gives way to the next one. motion.js says {hold: way} in the moment that the page changes, and a picture of the old screen is laid over it
+// before anyone sees that. {go, bar} comes once the new screen is drawn: then the picture and the page itself move, without the page's help.
+// bar is the height of the tab bar if both screens have it, which then stays where it is. {stop}: show the page as it is.
+final class Slides: NSObject, WKScriptMessageHandler {
+    private weak var web: WKWebView?
+    private weak var home: UIView?
+    private var old: UIView?, shade: UIView?, bar: UIView?
+    private var way = "", mark = 0
+
+    init(_ web: WKWebView, in home: UIView) {
+        self.web = web; self.home = home
+        super.init()
+        web.configuration.userContentController.add(self, name: "slides")
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let said = message.body as? [String: Any] else { return }
+        if let way = said["hold"] as? String { hold(way) }
+        if said["go"] != nil { go(bar: said["bar"] as? CGFloat ?? 0) }
+        if said["stop"] != nil { stop() }
+    }
+
+    func stop() {
+        mark += 1
+        web?.layer.removeAnimation(forKey: "slide")
+        for part in [old, shade, bar] { part?.removeFromSuperview() }
+        (old, shade, bar) = (nil, nil, nil)
+    }
+
+    private func hold(_ way: String) {
+        stop()
+        guard let web, let home, let picture = web.snapshotView(afterScreenUpdates: false) else { return }
+        picture.frame.origin = web.convert(.zero, to: home)
+        picture.isUserInteractionEnabled = false   // a quick tap reaches the new page
+        home.insertSubview(picture, aboveSubview: web.superview === home ? web : home.subviews[0])
+        (old, self.way) = (picture, way)
+        let this = mark
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { if this == self.mark, self.shade == nil { self.go(bar: 0) } }   // should the page not answer
+    }
+
+    private func go(bar height: CGFloat) {
+        guard let web, let home, let old, shade == nil else { return }
+        let size = home.bounds.size, phone = size.width <= 600, this = mark
+        let shade = UIView(frame: home.bounds)
+        shade.backgroundColor = .black; shade.isUserInteractionEnabled = false; shade.alpha = 0
+        self.shade = shade
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { if this == self.mark { self.stop() } }
+        if phone && way != "rise" {
+            // As in an iPhone's own apps: the further screen on top, the nearer one a little aside and darker.
+            let further = way == "push"
+            if further { home.insertSubview(old, belowSubview: web) }
+            home.insertSubview(shade, belowSubview: further ? web : old)
+            slide(web, x: further ? (size.width, 0) : (-0.28 * size.width, 0))
+            slide(old, x: further ? (0, -0.28 * size.width) : (0, size.width))
+            fade(shade, further ? (0, 0.12) : (0.12, 0), time: 0.36)
+        } else {
+            // A whole wide screen sliding by is a lot, so the new one comes a short way while the old one fades.
+            slide(web, x: (way == "push" ? 28 : way == "pop" ? -28 : 0, 0), y: (way == "rise" ? 32 : 0, 0))
+            fade(old, (1, 0), time: 0.2)
+        }
+        if height > 0, phone, let bar = web.resizableSnapshotView(from: CGRect(x: 0, y: web.bounds.height - height, width: web.bounds.width, height: height), afterScreenUpdates: false, withCapInsets: .zero) {
+            bar.frame.origin = web.convert(CGPoint(x: 0, y: web.bounds.height - height), to: home)
+            bar.isUserInteractionEnabled = false
+            home.addSubview(bar)
+            self.bar = bar
+        }
+        CATransaction.commit()
+    }
+
+    // Only what is seen moves. The views themselves stay, so taps, the keyboard and the page's size know nothing of it.
+    private func slide(_ view: UIView, x: (CGFloat, CGFloat), y: (CGFloat, CGFloat) = (0, 0)) {
+        let move = CABasicAnimation(keyPath: "transform")
+        move.fromValue = CATransform3DMakeTranslation(x.0, y.0, 0); move.toValue = CATransform3DMakeTranslation(x.1, y.1, 0)
+        run(move, on: view, time: 0.36)
+    }
+
+    private func fade(_ view: UIView, _ part: (Float, Float), time: Double) {
+        let change = CABasicAnimation(keyPath: "opacity")
+        change.fromValue = part.0; change.toValue = part.1
+        run(change, on: view, time: time)
+    }
+
+    private func run(_ animation: CABasicAnimation, on view: UIView, time: Double) {
+        animation.duration = time
+        animation.timingFunction = CAMediaTimingFunction(controlPoints: 0.32, 0.72, 0, 1)
+        animation.fillMode = .both; animation.isRemovedOnCompletion = view === web   // the pictures keep their last place until they are taken away
+        animation.preferredFrameRateRange = CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
+        view.layer.add(animation, forKey: "slide")
     }
 }
 
