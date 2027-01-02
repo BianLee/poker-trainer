@@ -122,6 +122,8 @@ if (only === 'swipes') {   // the swipe back, by the app's own code but without 
   await tab('learn'); await wait(500); scrollTo(0, 250); await wait(300); await press('#decks button'); await swipe('shelf-250', {want: 'learn.topics 1 y250'}); await press('#decks button'); await press('#decks button'); await swipe('card-to-shelf', {want: 'learn', shot: true}); await swipe('shelf-to-learn', {want: 'learn.topics 1 y250'}); await swipe('learn-to-home', {want: 'home 0'});
   await tab('learn'); await wait(500); await press('#decks button'); await press('#decks button'); for (let k = 0; k < 3; k++) await swipe('quick-' + k, {to: .5, speed: 1800}); await log('after three quick ones: ' + at());
   if (!document.body.classList.contains('home')) { await tab('home'); await wait(700); }
+  for (const y of [0, 400]) { scrollTo(0, y); await wait(300); await press('#login'); await swipe('account-' + y, {want: 'home 0 y' + y, shot: true}); }
+  scrollTo(0, 0); await press('#login'); await swipe('account-half', {to: .3, speed: 0, want: 'same'}); const email = [...document.querySelectorAll('input')].find(shown); if (email) { type(email, 'someone'); await wait(1500); } await swipe('account-typing', {want: 'home 0', shot: true}); await wait(800);
   await tab('places'); await wait(700); type($$('#places-find'), 'Denv'); await wait(1500); await swipe('search-with-keyboard', {shot: true}); await wait(1000); if (!document.body.classList.contains('home')) { await tab('home'); await wait(700); }
   if (phone) await press('[data-open=states]'); await press('#mode-find'); await swipe('in-a-round', {want: 'same'}); await press('#back'); await wait(600); if (phone) await swipe('group-after-round', {want: 'home 0'});
   if (phone) await press('[data-open=states]');
