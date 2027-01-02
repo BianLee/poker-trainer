@@ -93,8 +93,8 @@ const inTurn = jobs => jobs.length && whenIdle(() => { const until = performance
 // The rounds are drawn one by one too, before their pictures load.
 const draws = () => AHEAD.map(k => () => upcoming(k)), idle = () => inTurn([...draws(), preload]);
 // The slow lists are made while the start page is open. Those that the rounds are drawn from come first.
-const prepare = () => inTurn([() => { prepared = true; }, loadSpots, ...varied(), ...rounds.parts, ...draws(), () => START.shown().then(preload), loadOutlines, ...DUELS.parts, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]);
-// variety.js, with more ways to ask, is not needed to open the game, so it comes after the photos on the first screen and before a round is drawn ahead.
+const prepare = () => inTurn([() => { prepared = true; }, loadSpots, ...varied(), ...rounds.parts, ...draws(), preload, loadOutlines, ...DUELS.parts, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]);
+// variety.js, with more ways to ask, is not needed to open the game, so it comes once the game answers taps and before a round is drawn ahead.
 const loadVariety = once(() => new Promise(done => { const e = document.createElement('script'); e.src = $('variety').href; e.onload = () => { vary(); Stats.renew(); done(); }; e.onerror = done; document.head.append(e); }));
 
 // What a card shows behind its headline: a photo, or flags. A state's card has its flag on the photo.
@@ -792,6 +792,7 @@ for (const k in CARDS) {
   card.addEventListener('click', () => ask(CARDS[k][0], levels.map((mode, i) => [['level-easy', 'level-hard'][i], ['Easy', 'Hard'][i], MODES[mode][1], () => start(mode)])));
 }
 for (const e of [...$('practice').children]) if (!e.querySelector('button')) { $('groups').querySelector(`[data-open=${e.dataset.in}]`).remove(); e.remove(); }
+for (const k in POPULAR) $('now-' + k).addEventListener('click', () => start(k));   // no box first
 START.closer($('level'), 'level-close');
 $('level').addEventListener('click', e => { if (e.target === $('level')) $('level').close(); });   // a click outside the box
 $('daily').addEventListener('click', () => start('daily'));
@@ -851,5 +852,5 @@ if (START.wants === 'places-open') await loadSoon();
 dare() || home();
 START.ready();
 loadSoon();
-START.shown().then(loadVariety).then(prepare);
+loadVariety().then(prepare);
 })();
