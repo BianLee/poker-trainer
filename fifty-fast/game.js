@@ -524,9 +524,9 @@ function settle(right, share = +right) {
     const e = $('say'), text = e.textContent; e.textContent = ''; const room = e.offsetHeight + 1; e.textContent = text;   // empty, it has the height kept for it
     for (const [from, to] of right ? [[`${c.a} in `, 'Right in ']] : [[`It was ${c.a}. `, ''], ['It was ', '']]) if (e.offsetHeight > room) e.textContent = e.textContent.replace(from, to);
   }
-  // A right answer moves straight on: just long enough to see it change color, or for the last letters of a typed answer to land.
-  // A wrong answer or a guessed distance or spot stays long enough to read the right one, and longer where there are several things to read.
-  const pause = right && !c.miles && !c.pin ? (c.pick || c.tap ? 250 : 400) : c.list ? 2500 : c.rank || (c.pin || c.near) && !right ? 1800 : 1200;
+  // The pause before the next question is the same for right and wrong, so there is always time to read the answer (Bian, January 2, 2027).
+  // The clock has stopped by now, so it costs no time or points, and a tap or Enter moves on sooner. A list has more to read.
+  const pause = c.list ? 2500 : 1800;
   keep(); wait = setTimeout(() => { next(); moved = performance.now(); }, pause);
 }
 // A second tap meant for the last question, or for its Next button, must not answer or skip the new one.

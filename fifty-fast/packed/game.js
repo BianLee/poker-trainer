@@ -449,7 +449,7 @@ if (c.pick) {
 const e = $('say'), text = e.textContent; e.textContent = ''; const room = e.offsetHeight + 1; e.textContent = text;
 for (const [from, to] of right ? [[`${c.a} in `, 'Right in ']] : [[`It was ${c.a}. `, ''], ['It was ', '']]) if (e.offsetHeight > room) e.textContent = e.textContent.replace(from, to);
 }
-const pause = right && !c.miles && !c.pin ? (c.pick || c.tap ? 250 : 400) : c.list ? 2500 : c.rank || (c.pin || c.near) && !right ? 1800 : 1200;
+const pause = c.list ? 2500 : 1800;
 keep(); wait = setTimeout(() => { next(); moved = performance.now(); }, pause);
 }
 let moved = -1e9;
