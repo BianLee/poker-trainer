@@ -93,7 +93,7 @@ ${''/* An iPhone zooms in on a field with small text unless the page names a lar
 <img class="mark" src="seal.webp" alt="" width="480" height="494" decoding="async">
 <div class="in">
 <h1>The personal websites of UC Davis</h1>
-<p>Directory of ${COUNT} student and alumni portfolios. Updated every week. Questions? <a href="${DISCORD}" target="_blank" rel="noopener">Ask on Discord</a>.</p>
+<p>Directory of ${COUNT} student and alumni portfolios. Updated every week. <a href="data/">See the data</a>. Questions? <a href="${DISCORD}" target="_blank" rel="noopener">Ask on Discord</a>.</p>
 <div class="do"><button type="button" id="any" class="gold">Open a random site</button><a class="line" href="${ADD}" target="_blank" rel="noopener">Add yours</a></div>
 </div>
 ${wall.length > 8 ? `<div class="wall" aria-hidden="true">${[0, 1, 2].map(c => { const col = wall.filter((_, i) => i % 3 === c).map(s => `<img src="${picture(s)}" alt="" width="560" height="350" loading="lazy" decoding="async">`).join(''); return `<div>${col}${col}</div>`; }).join('')}</div>` : ''}
