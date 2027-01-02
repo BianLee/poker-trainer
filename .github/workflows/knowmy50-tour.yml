@@ -12,7 +12,7 @@ on:
         description: macos-26 is several times faster, but can take ten minutes to start
         default: macos-26-intel
       parts:
-        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour). Also "main" is all but the modes, "slides", "swipes", "ends", "extras", "opening", and "cold" opens the app afresh, twice without internet
+        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour). Also "main" is all but the modes, "slides", "swipes", "ends", "film", "extras", "opening", and "cold" opens the app afresh, twice without internet
         default: '[""]'
 permissions:
   contents: read
@@ -131,6 +131,7 @@ jobs:
       - name: Small copies of the screenshots, in the log
         if: always()
         run: |
+          f=app/fifty-fast-ios/shots/film.mp4; [ -f $f ] && ls -l $f && base64 -i $f | fold -w 60000 | sed 's/^/FILM /' || true
           find app/fifty-fast-ios/shots -name '*.png' | sort | while read -r f; do
             sips -s format jpeg -s formatOptions 40 -Z 620 "$f" --out "$RUNNER_TEMP/s.jpg" >/dev/null
             echo "SHOT $(basename "$f" .png) $(base64 -i "$RUNNER_TEMP/s.jpg" | tr -d '\n')"

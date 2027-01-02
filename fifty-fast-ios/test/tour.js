@@ -89,6 +89,16 @@ if (only === 'ends') {   // pulled past the end and the top of every long page, 
     await tab('learn'); await press1('#decks button'); await pull(mode + '-shelf-end'); await press1('#decks button'); await sleep(2500); await ask(`snap/${String(++n).padStart(2, 0)}-${mode}-card`); await pull(mode + '-card-end'); await ask(`snap/${String(++n).padStart(2, 0)}-${mode}-card-after`); await tab('home'); await wait(600);
   }
 }
+if (only === 'film') {   // the ways between screens, one after the other with a rest between, filmed by helper.mjs: read the film frame by frame
+  const step = async (name, s, ms = 1100) => { const e = typeof s === 'string' ? [...document.querySelectorAll(s)].find(shown) : s; await log(`film ${name}${e ? '' : ' NOTHING TO TAP'}`); e?.click(); await sleep(ms); };
+  await ask('film/start'); await sleep(1500); await log('film begins');
+  for (const y of [0, 420]) for (const i of [0, 1, 3]) { scrollTo(0, y); await sleep(600); await step(`group ${i} y${y}`, document.querySelectorAll('#groups button')[i]); await step('group back', '#group-back'); }
+  scrollTo(0, 0); await sleep(500);
+  for (const t of ['learn', 'places', 'stats', 'home', 'places', 'home']) await step('tab ' + t, `[data-tab=${t}]`);
+  await step('tab learn', '[data-tab=learn]'); await step('deck', '#decks button'); await step('card', '#decks button'); await step('back', '#back'); await step('back', '#back'); await step('tab home', '[data-tab=home]');
+  await step('group', '[data-open=photos],#groups button:nth-of-type(2)'); await step('mode', '#mode-flags'); await step('back', '#back'); await step('group back', '#group-back');
+  await log('film ends'); await ask('film/stop');
+}
 if (only === 'swipes') {   // the swipe back, by the app's own code but without a finger (Finger in the workflow): from every screen, half ones, quick ones, then any order
   const finger = o => window.webkit.messageHandlers.finger.postMessage(o), at = () => `${[...document.body.classList].filter(c => c !== 'new').join('.')}${document.documentElement.dataset.group ? '/' + document.documentElement.dataset.group : ''} ${history.state?.deep || 0} y${Math.round(scrollY)}`;
   let count = 0, wrong = 0; const sums = [];
