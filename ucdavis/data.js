@@ -4,7 +4,7 @@ for (const v of document.querySelectorAll('.view')) v.hidden = false;
 majors.classList.add('short');
 const many = all.textContent;
 all.onclick = () => { const short = majors.classList.toggle('short'); all.textContent = short ? many : 'Show only the largest'; all.setAttribute('aria-expanded', !short); };
-for (const s of document.querySelectorAll('.pair')) s.addEventListener('click', e => {
+for (const s of document.querySelectorAll('#majors,.pair')) s.addEventListener('click', e => {
   const b = e.target.closest('[data-view]');
   if (!b) return;
   s.classList.toggle('round', b.dataset.view === 'pie');

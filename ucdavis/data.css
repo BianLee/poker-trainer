@@ -36,14 +36,27 @@ td,th{padding:2px 28px 2px 0;font-weight:400;text-align:left}th{color:var(--soft
 small{margin-left:4px;color:var(--soft);font-size:inherit}
 .pie{display:none;flex:none;width:200px;max-width:50%}
 .pie path{stroke:var(--bg);stroke-width:2}
-.pair.round{display:grid;grid-template-columns:auto 1fr;column-gap:32px;align-items:center}
+.round{display:grid;grid-template-columns:auto 1fr;column-gap:32px;align-items:center}
 .round>:is(h2,p){grid-column:1/-1}
 .round .pie{display:block;max-width:100%}
 .round .key{display:inline-block}
 .round .bar{display:none}
 .round .rows a{display:block}.round .track{padding:0 0 4px 19px}.round .n{margin:0}
+/* The pie of majors has more colors and its own key. */
+.legend,.note{display:none}
+.round .legend{display:block;margin:0;padding:0;list-style:none;font-size:14px;line-height:1.3}
+.legend li>*{display:block;position:relative;padding:3px 0 3px 19px;color:var(--ink);text-decoration:none}
+.legend small{white-space:nowrap}
+.legend .key{position:absolute;left:0;top:7px}
+.legend a:hover{text-decoration:underline;text-underline-offset:3px}
+.round .note{display:block;margin:14px 0 0;color:var(--soft);font-size:14px;line-height:1.5}
+#majors.round :is(.rows,.view:last-child){display:none}
+#majors .view:last-child{margin-top:12px}
+.m0{--c:#1f5c99}.m1{--c:#f47230}.m2{--c:#00b894}.m3{--c:#f2a600}.m4{--c:#ee7fac}.m5{--c:#008a17}.m6{--c:#6a4ce2}.other{--c:#a9b4c0}
+.dark .m0{--c:#4a86cc}.dark .m1{--c:#e76624}.dark .m2{--c:#00a888}.dark .m3{--c:#d28e05}.dark .m4{--c:#e24d8b}.dark .m5{--c:#0aac23}.dark .m6{--c:#9887ef}.dark .other{--c:#5d6b7a}
+:is(.m0,.m1,.m2,.m3,.m4,.m5,.m6,.other){background:var(--c);fill:var(--c)}
 #tip{position:fixed;z-index:5;top:0;left:0;margin:0;padding:6px 10px;border-radius:6px;background:#10233b;color:#cbd9ea;font-size:13px;line-height:1.35;pointer-events:none;white-space:nowrap}
 #tip b{display:block;color:#fff;font-weight:500}
 .dark #tip{background:#24344a}
 .end{margin-top:44px}
-@media (max-width:480px){.round .pie{width:140px}.pair.round{column-gap:20px}.rows{font-size:13px}}
+@media (max-width:480px){.round .legend{font-size:13px}.round .pie{width:140px}.round{column-gap:20px}.rows{font-size:13px}}

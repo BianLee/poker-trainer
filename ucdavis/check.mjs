@@ -94,7 +94,7 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ['chro
     const rows = () => page.evaluate(() => [...document.querySelectorAll('#majors li')].filter(x => x.offsetHeight).length);
     const few = await rows(); await page.click('#all');
     say(few === 15 && await rows() > 30, 'the chart of majors shows ' + few);
-    for (const id of ['degrees', 'status']) { await page.click(`#${id} [data-view=pie]`); say(await page.isVisible(`#${id} .pie`) && !await page.isVisible(`#${id} .bar`), `no pie in ${id}`); }
+    for (const id of ['majors', 'degrees', 'status']) { await page.click(`#${id} [data-view=pie]`); say(await page.isVisible(`#${id} .pie`) && !await page.isVisible(`#${id} .bar`), `no pie in ${id}`); }
     const col = await page.locator('.cols a').nth(20).boundingBox(); await page.mouse.move(col.x + col.width / 2, col.y + col.height / 2); await page.mouse.move(col.x + col.width / 2, col.y + col.height / 2 + 2);
     if (col.y > 0 && col.y + col.height < h) say(/people|person/.test(await page.textContent('#tip')) && await page.isVisible('#tip'), 'no label next to the pointer');
     say(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the charts scroll sideways');

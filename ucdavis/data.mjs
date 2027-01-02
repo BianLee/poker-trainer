@@ -2,7 +2,7 @@
    The charts are plain HTML and work without the script, which only adds the pie view, the small labels and "show all". */
 import {readFileSync} from 'node:fs';
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
-const TOP = 15, FROM = 2000;
+const TOP = 15, SLICES = 7, FROM = 2000;
 
 export function dataPage(sites, {esc, num, DARK, COUNTER, DISCORD}) {
   const tally = f => { const n = new Map(); for (const s of sites) for (const x of [f(s)].flat()) if (x) n.set(x, (n.get(x) || 0) + 1); return n; };
@@ -10,9 +10,22 @@ export function dataPage(sites, {esc, num, DARK, COUNTER, DISCORD}) {
   const share = (n, all) => { const p = n / all * 100; return p < 1 ? 'less than 1%' : Math.round(p) + '%'; };
   const people = n => `${num(n)} ${n === 1 ? 'person' : 'people'}`;
 
+  /* A pie of parts ({c: color, n, t: label}), clockwise from the top. */
+  const pie = (parts, all) => {
+    let from = 0;
+    const at = t => `${(100 + 98 * Math.sin(t)).toFixed(2)} ${(100 - 98 * Math.cos(t)).toFixed(2)}`;
+    return `<svg class="pie" viewBox="0 0 200 200" role="img" aria-label="${parts.map(p => `${p.t} ${share(p.n, all)}`).join(', ')}">${parts.map(p => { const a = from * 2 * Math.PI, b = (from += p.n / all) * 2 * Math.PI; return `<path class="${p.c}" d="M100 100L${at(a)}A98 98 0 ${b - a > Math.PI ? 1 : 0} 1 ${at(b)}Z" data-n="${people(p.n)}" data-t="${p.t}, ${share(p.n, all)}"/>`; }).join('')}</svg>`;
+  };
+  const VIEW = '<button type="button" data-view="bars" aria-pressed="true">Bar chart</button> <button type="button" data-view="pie" aria-pressed="false">Pie chart</button>';
+
   /* Majors, from the fewest people to the most. */
   const majors = [...tally(s => s.fields)].sort((a, b) => a[1] - b[1] || b[0].localeCompare(a[0])), withMajor = known(s => s.fields), best = majors.at(-1), next = majors.slice(-4, -1).reverse().map(x => x[0]);
   const rows = majors.map(([f, n], i) => `<li${i < majors.length - TOP ? ' class="rest"' : ''}><a href="../?field=${esc(encodeURIComponent(f))}" data-n="${people(n)}" data-t="${esc(f)}, ${share(n, withMajor)}"><span class="name">${esc(f)}</span><span class="track"><span class="bar" style="width:${(n / best[1] * 100).toFixed(2)}%"></span><span class="n">${num(n)}</span></span></a></li>`).join('\n');
+
+  /* More slices than these can't be told apart, so the pie puts the smaller majors together. */
+  const named = majors.reduce((n, m) => n + m[1], 0), large = majors.slice(-SLICES).reverse(), rest = named - large.reduce((n, m) => n + m[1], 0);
+  const slices = [...large.map(([f, n], i) => ({t: esc(f), n, c: 'm' + i, to: `../?field=${esc(encodeURIComponent(f))}`})), {t: `${majors.length - SLICES} other majors`, n: rest, c: 'other'}];
+  const key = slices.map(p => `<li><${p.to ? `a href="${p.to}"` : 'span'}><i class="key ${p.c}"></i>${p.t} <small>${num(p.n)}, ${share(p.n, named)}</small></${p.to ? 'a' : 'span'}></li>`).join('\n');
 
   /* Class years, one column each. The few people from before 2000 are in the table. */
   const years = [...tally(s => s.year)].sort((a, b) => a[0] - b[0]), year = new Map(years), withYear = known(s => s.year), early = years.filter(y => y[0] < FROM).reduce((n, y) => n + y[1], 0), last = years.at(-1)[0];
@@ -24,13 +37,11 @@ export function dataPage(sites, {esc, num, DARK, COUNTER, DISCORD}) {
   const say = {Graduate: 'did or are doing a graduate degree at UC Davis', Undergraduate: 'did or are doing an undergraduate degree at UC Davis', Alumni: 'are alumni', Student: 'are students now'};
   const pair = (k, id, title, names) => {
     const n = tally(s => s[k]), all = known(s => s[k]), parts = names.map(([v, label], i) => ({v, label, c: 'g' + i, n: n.get(v) || 0})).sort((a, b) => a.n - b.n), big = parts.at(-1);
-    let from = 0;
-    const slices = parts.map(p => { const a = from * 2 * Math.PI, b = (from += p.n / all) * 2 * Math.PI, at = t => `${(100 + 98 * Math.sin(t)).toFixed(2)} ${(100 - 98 * Math.cos(t)).toFixed(2)}`; return `<path class="${p.c}" d="M100 100L${at(a)}A98 98 0 ${b - a > Math.PI ? 1 : 0} 1 ${at(b)}Z" data-n="${people(p.n)}" data-t="${p.label}, ${share(p.n, all)}"/>`; }).join('');
     return `<section class="pair" id="${id}">
 <h2>${title}</h2>
 <p>Of the ${num(all)} people where this is known, ${share(big.n, all)} ${say[big.v]}. For the other ${num(sites.length - all)}, it isn’t clear from their site.</p>
-<p class="view" role="group" aria-label="Chart type" hidden><button type="button" data-view="bars" aria-pressed="true">Bar chart</button> <button type="button" data-view="pie" aria-pressed="false">Pie chart</button></p>
-<svg class="pie" viewBox="0 0 200 200" role="img" aria-label="${parts.map(p => `${p.label} ${share(p.n, all)}`).join(', ')}">${slices}</svg>
+<p class="view" role="group" aria-label="Chart type" hidden>${VIEW}</p>
+${pie(parts.map(p => ({...p, t: p.label})), all)}
 <ol class="rows">
 ${parts.map(p => `<li><a href="../?${k}=${p.v}" data-n="${people(p.n)}" data-t="${p.label}, ${share(p.n, all)}"><span class="name"><i class="key ${p.c}"></i>${p.label}</span><span class="track"><span class="bar ${p.c}" style="width:${(p.n / big.n * 100).toFixed(2)}%"></span><span class="n">${num(p.n)} <small>${share(p.n, all)}</small></span></span></a></li>`).join('\n')}
 </ol>
@@ -62,10 +73,16 @@ ${parts.map(p => `<li><a href="../?${k}=${p.v}" data-n="${people(p.n)}" data-t="
 <section id="majors">
 <h2>Majors</h2>
 <p>${esc(best[0])} is the most common, with ${people(best[1])}, or ${share(best[1], withMajor)} of the ${num(withMajor)} whose major is known. After it come ${next.slice(0, -1).map(esc).join(', ')} and ${esc(next.at(-1))}. Someone with two majors counts in both.</p>
-<p class="view" hidden><button type="button" id="all" aria-expanded="false">Show all ${majors.length} majors</button></p>
+<p class="view" role="group" aria-label="Chart type" hidden>${VIEW}</p>
+${pie(slices, named)}
+<ol class="legend">
+${key}
+</ol>
+<p class="note">In the pie, someone with two majors counts twice, so the shares are a little smaller than in the text above.</p>
 <ol class="rows">
 ${rows}
 </ol>
+<p class="view" hidden><button type="button" id="all" aria-expanded="false">Show all ${majors.length} majors</button></p>
 </section>
 
 <section id="years">
