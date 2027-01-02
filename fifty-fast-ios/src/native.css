@@ -6,6 +6,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);z-index:4;background:inherit}
 /* This describes the website to people who haven't tried it. */
 .home #about{display:none}
+html{touch-action:pan-x pan-y}   /* scrolling only, no pinch or double tap to zoom: see also the viewport in build-www.mjs */
 html{overflow-x:clip}   /* so that body clips too, and a screen sliding in never makes the page wider */
 html:has(>.play){overscroll-behavior:none}   /* a question doesn't spring, other pages do */
 

@@ -87,6 +87,22 @@ if (only === 'ends') {   // pulled past the end and the top of every long page, 
     await tab('learn'); await press1('#decks button'); await pull(mode + '-shelf-end'); await press1('#decks button'); await sleep(2500); await ask(`snap/${String(++n).padStart(2, 0)}-${mode}-card`); await pull(mode + '-card-end'); await ask(`snap/${String(++n).padStart(2, 0)}-${mode}-card-after`); await tab('home'); await wait(600);
   }
 }
+if (only === 'zoom') {   // no page can be zoomed, on any screen or in any text box; with the website's viewport, for comparison, it can. The map still zooms by itself
+  const zoom = async name => { const r = await new Promise(d => { window.ZOOMED = d; window.webkit.messageHandlers.zoomer.postMessage({}); }); await log(`${r.then === 1 && r.was === 1 && r.most === 1 && visualViewport.scale === 1 ? 'ok' : 'ZOOMS'} ${name}: ${JSON.stringify(r)} ${visualViewport.scale}`); await wait(600); };
+  const boxes = async name => { for (const box of [...document.querySelectorAll('input')].filter(shown)) { box.focus(); await wait(1500); await zoom(`${name}, typing in ${box.id || box.type}`); box.blur(); await wait(900); } };
+  for (const t of ['home', 'learn', 'places', 'stats']) { await tab(t); await wait(900); await zoom(t); await boxes(t); }
+  await tab('places'); await wait(900);
+  const map = $$('#map'), box = () => map.getAttribute('viewBox'), was = box(), r = map.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+  const fingers = (type, gap) => { const list = gap ? [-1, 1].map((d, i) => new Touch({identifier: i, target: map, clientX: x + d * gap, clientY: y, pageX: x + d * gap, pageY: y + scrollY})) : []; map.dispatchEvent(new TouchEvent(type, {touches: list, targetTouches: list, changedTouches: list, bubbles: true, cancelable: true})); };
+  try { fingers('touchstart', 30); await wait(50); fingers('touchmove', 60); await wait(50); fingers('touchend', 0); await wait(600); await log(`${box() !== was ? 'ok' : 'WRONG'} two fingers on the map: ${was} > ${box()}`); } catch (e) { await log('no touches here: ' + e.message); }
+  await zoom('map zoomed in'); await look('map-zoomed');
+  await tab('home'); await wait(700); $$('#login').click(); await wait(900); await zoom('sign-in page'); await boxes('sign-in page'); history.back(); await wait(900);
+  if (innerWidth <= 600) { $$('[data-open=states]').click(); await wait(800); }
+  $$('#mode-all').click(); await wait(1000); if ($$('dialog[open]')) { await zoom('pop-up'); $$('#levels button').click(); await wait(1500); }
+  await zoom('a question'); await boxes('a question'); $$('#back').click(); await wait(900);
+  const view = $$('meta[name=viewport]'), now = view.content;
+  view.content = 'width=device-width,initial-scale=1,viewport-fit=cover'; await wait(800); await zoom('FOR COMPARISON, as before'); view.content = now; await wait(800); await zoom('and back');
+}
 if (only === 'film') {   // the ways between screens, one after the other with a rest between, filmed by helper.mjs: read the film frame by frame
   const step = async (name, s, ms = 1100) => { const e = typeof s === 'string' ? [...document.querySelectorAll(s)].find(shown) : s; await log(`film ${name}${e ? '' : ' NOTHING TO TAP'}`); e?.click(); await sleep(ms); };
   await ask('film/start'); await sleep(1500); await log('film begins');

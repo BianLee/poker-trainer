@@ -12,7 +12,7 @@ on:
         description: macos-26 is several times faster, but can take ten minutes to start
         default: macos-26-intel
       parts:
-        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour). Also "main" is all but the modes, "slides", "swipes", "ends", "film", "extras", "opening", and "cold" opens the app afresh, twice without internet
+        description: split it over runs, as a list; each is only the modes it names, such as "vs-.*|trivia" (empty is the whole tour). Also "main" is all but the modes, "slides", "swipes", "ends", "zoom", "film", "extras", "opening", and "cold" opens the app afresh, twice without internet
         default: '[""]'
 permissions:
   contents: read
@@ -97,8 +97,17 @@ jobs:
                 let i = (Int(96 * y / tall) * 48 + 24) * 4
                 say("PULLED({color:'\(p[i]),\(p[i+1]),\(p[i+2])',emptiest:\(most),later:\(later),tall:\(Int(s.contentSize.height))})")
                 try? await Task.sleep(nanoseconds: 2_500_000_000); held.cancel(); s.setContentOffset(CGPoint(x: 0, y: min(max(0, Double(s.contentOffset.y)), end)), animated: true); s.backgroundColor = was } } }
+          // How far the page can zoom, and what is left of it after the app is told to zoom to double size, as a pinch or a tap into a text box would.
+          final class Zoomer: NSObject, WKScriptMessageHandler {
+            func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+              let web = m.webView!, s = web.scrollView; func say(_ t: String) { web.evaluateJavaScript(t) }
+              Task { @MainActor in
+                let least = s.minimumZoomScale, most = s.maximumZoomScale, was = s.zoomScale
+                s.setZoomScale(2, animated: false); try? await Task.sleep(nanoseconds: 700_000_000); let then = s.zoomScale
+                say("ZOOMED({least:\(least),most:\(most),was:\(was),then:\(then),pinch:\(s.pinchGestureRecognizer?.isEnabled ?? false),wide:\(Int(s.contentSize.width)),screen:\(Int(s.bounds.width))})")
+                try? await Task.sleep(nanoseconds: 300_000_000); s.setZoomScale(1, animated: false) } } }
           END
-          sed -i '' 's/^        web.didMove(toParent: self)/        web.didMove(toParent: self); web.webView?.configuration.userContentController.add(Turner(), name: "turn"); web.webView?.configuration.userContentController.add(Puller(), name: "pull")/' ios/App/App/CapacitorView.swift
+          sed -i '' 's/^        web.didMove(toParent: self)/        web.didMove(toParent: self); web.webView?.configuration.userContentController.add(Turner(), name: "turn"); web.webView?.configuration.userContentController.add(Puller(), name: "pull"); web.webView?.configuration.userContentController.add(Zoomer(), name: "zoomer")/' ios/App/App/CapacitorView.swift
           sed -i '' 's/^        swipe = SwipeBack(webView, in: view)/        swipe = SwipeBack(webView, in: view); webView.configuration.userContentController.add(Finger(swipe!, view), name: "finger")/' ios/App/App/CapacitorView.swift
           xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 && code=0 || code=$?; grep 'error:' build.log | sort -u; tail -3 build.log; exit $code
       - name: Take the tour

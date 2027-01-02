@@ -35,6 +35,9 @@ for (const f of COUNTS) swap(html.match(new RegExp(`<link rel="soon" href="${f}[
 swap('</head>', '<link rel="stylesheet" href="native.css"></head>');
 swap('<script fetchpriority="low" src="data.js', '<script src="native.js"></script><script fetchpriority="low" src="data.js');   // map.js and start.js are in the head, before there is a page for native.js to use
 swap('</body>', '<script src="motion.js"></script></body>');
+// A page in an app never zooms, by a pinch, a double tap or a tap into a text box. Capacitor only stops a pinch once it has begun,
+// which left the page a little too large with no way back. The maps zoom by themselves (zoom.js).
+swap('initial-scale=1,', 'initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,');
 const badge = html.match(/<a id="app-store".*?<\/a>/);   // the website's link to this very app
 if (!badge) throw new Error('index.html no longer has the App Store badge');
 swap(badge[0], '');   // its picture stays, for the story picture (story.js)
