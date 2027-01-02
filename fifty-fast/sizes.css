@@ -5,6 +5,7 @@
 --t-tiny:13px;     /* credits, tab names, fine print */
 --t-note:14px;     /* the second line on a card, small buttons, labels */
 --t-body:16px;     /* text and buttons */
+--t-box:16px;      /* what someone types in a form. Never less, or iPhones zoom the page */
 --t-title:18px;    /* section headings, a screen's main button, what someone types in a small box */
 --t-large:22px;    /* the answer box */
 --t-number:31px;   /* the name on phones, and the big numbers on Stats and Places */
@@ -31,11 +32,12 @@
 --h-button:36px;    /* the lowest a button gets */
 --h-choice:44px;    /* an answer to pick */
 --h-input:46px;     /* the answer box */
+--h-box:36px;      /* a box in a form, such as sign-in, and the buttons under it */
 }
 /* Space between things (margin and gap) goes in steps: 2, 4, 8, 12, 16, 24, 32 or 48px. */
 /* Weights: 800 the game's name and the final score; 600 headings, questions, photo titles and big numbers; 500 a screen's main button,
    mode names, the tab that is open and the first line in a list of answers; 400 everything else. */
 /* Phones are held closer, so text, buttons and boxes are a little smaller there. Buttons look 36px high, and take taps 44px high (phone.css). Boxes to type in stay at 16px or more: below that, iPhones zoom the page. */
 @media(max-width:899px) and (min-height:700px){:root{--h-choice:52px}}   /* one to a line, where there is room */
-@media(max-width:600px){:root{--h-top:56px;--t-tiny:12px;--t-note:13px;--t-body:15px;--t-title:17px;--t-large:20px;--t-number:28px;--t-head:21px;--t-show:38px;
+@media(max-width:600px){:root{--h-top:56px;--t-tiny:12px;--t-note:13px;--t-body:15px;--t-title:17px;--t-large:20px;--t-number:28px;--t-head:21px;--t-show:38px;--h-box:40px;
 --p-main:10px 16px 8px;--p-row:10px 14px 8px}}

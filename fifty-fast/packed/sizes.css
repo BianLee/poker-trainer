@@ -2,6 +2,7 @@
 --t-tiny:13px;     
 --t-note:14px;     
 --t-body:16px;     
+--t-box:16px;      
 --t-title:18px;    
 --t-large:22px;    
 --t-number:31px;   
@@ -28,7 +29,8 @@
 --h-button:36px;    
 --h-choice:44px;    
 --h-input:46px;     
+--h-box:36px;      
 }
 @media(max-width:899px) and (min-height:700px){:root{--h-choice:52px}}   
-@media(max-width:600px){:root{--h-top:56px;--t-tiny:12px;--t-note:13px;--t-body:15px;--t-title:17px;--t-large:20px;--t-number:28px;--t-head:21px;--t-show:38px;
+@media(max-width:600px){:root{--h-top:56px;--t-tiny:12px;--t-note:13px;--t-body:15px;--t-title:17px;--t-large:20px;--t-number:28px;--t-head:21px;--t-show:38px;--h-box:40px;
 --p-main:10px 16px 8px;--p-row:10px 14px 8px}}
