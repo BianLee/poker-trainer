@@ -25,7 +25,7 @@ export function dataPage(sites, {esc, num, DARK, COUNTER, DISCORD}) {
   /* More slices than these can't be told apart, so the pie puts the smaller majors together. */
   const named = majors.reduce((n, m) => n + m[1], 0), large = majors.slice(-SLICES).reverse(), rest = named - large.reduce((n, m) => n + m[1], 0);
   const slices = [...large.map(([f, n], i) => ({t: esc(f), n, c: 'm' + i, to: `../?field=${esc(encodeURIComponent(f))}`})), {t: `${majors.length - SLICES} other majors`, n: rest, c: 'other'}];
-  const key = slices.map(p => `<li><${p.to ? `a href="${p.to}"` : 'span'}><i class="key ${p.c}"></i>${p.t} <small>${num(p.n)}, ${share(p.n, named)}</small></${p.to ? 'a' : 'span'}></li>`).join('\n');
+  const key = slices.map(p => `<li><${p.to ? `a href="${p.to}"` : 'span'}><i class="key ${p.c}"></i>${p.t} <small>${share(p.n, named)}</small></${p.to ? 'a' : 'span'}></li>`).join('\n');
 
   /* Class years, one column each. The few people from before 2000 are in the table. */
   const years = [...tally(s => s.year)].sort((a, b) => a[0] - b[0]), year = new Map(years), withYear = known(s => s.year), early = years.filter(y => y[0] < FROM).reduce((n, y) => n + y[1], 0), last = years.at(-1)[0];
@@ -43,7 +43,7 @@ export function dataPage(sites, {esc, num, DARK, COUNTER, DISCORD}) {
 <p class="view" role="group" aria-label="Chart type" hidden>${VIEW}</p>
 ${pie(parts.map(p => ({...p, t: p.label})), all)}
 <ol class="rows">
-${parts.map(p => `<li><a href="../?${k}=${p.v}" data-n="${people(p.n)}" data-t="${p.label}, ${share(p.n, all)}"><span class="name"><i class="key ${p.c}"></i>${p.label}</span><span class="track"><span class="bar ${p.c}" style="width:${(p.n / big.n * 100).toFixed(2)}%"></span><span class="n">${num(p.n)} <small>${share(p.n, all)}</small></span></span></a></li>`).join('\n')}
+${parts.map(p => `<li><a href="../?${k}=${p.v}" data-n="${people(p.n)}" data-t="${p.label}, ${share(p.n, all)}"><span class="name"><i class="key ${p.c}"></i>${p.label}</span><span class="track"><span class="bar ${p.c}" style="width:${(p.n / big.n * 100).toFixed(2)}%"></span><span class="n"><span class="count">${num(p.n)} </span><small>${share(p.n, all)}</small></span></span></a></li>`).join('\n')}
 </ol>
 </section>`;
   };
