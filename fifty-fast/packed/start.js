@@ -169,7 +169,18 @@ addEventListener('click', press);
 $('go-on').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $(b.dataset.for).click(); });
 $('login').addEventListener('click', () => account ? account() : wanted = true);
 }
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+let turns = [], lit = 0;
+function glow() {
+if (calm.matches || document.hidden || !document.body.classList.contains('home') || root.dataset.group || root.classList.contains('trying') ||
+document.querySelector('dialog[open]') || $('map').getBoundingClientRect().bottom < 0) return;
+if (!turns.length) turns = STATES.filter(s => s.id !== 'DC').map(s => [Math.random(), s.d]).sort((a, b) => a[0] - b[0]);
+const e = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+e.setAttribute('d', turns.pop()[1]); e.setAttribute('class', lit++ % 2 ? 'glow gold' : 'glow');
+e.addEventListener('animationend', () => e.remove()); $('fx').append(e);
+}
 function ready() {
+setInterval(glow, 950);
 delete root.dataset.going;
 removeEventListener('click', press); $('dare').style.visibility = '';
 if (pressed) $(pressed)?.click();
