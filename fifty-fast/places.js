@@ -252,7 +252,7 @@ function regions(states) {
   $('places-regions').replaceChildren(...Object.entries(REGIONS).map(([name, list]) => {
     const all = list.split(' '), left = all.filter(id => !states.has(id)), n = all.length - left.length, e = make('div'), top = make('p'), bar = make('i');
     top.append(make('b', name), make('span', `${n} of ${all.length}`)); bar.style.setProperty('--far', n / all.length);
-    e.append(top, bar, make('small', !left.length ? 'You’ve been to them all' : !n ? 'None yet' : `Not yet: ${left.map(id => g.name(id)).sort().join(', ')}`)); return e;
+    e.append(top, bar, make('small', !left.length ? 'You’ve been to them all' : !n ? 'None yet' : `Missing: ${left.map(id => g.name(id)).sort().join(', ')}`)); return e;
   }));
 }
 function drawState(now) {
