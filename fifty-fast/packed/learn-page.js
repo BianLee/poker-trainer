@@ -60,19 +60,14 @@ const all = topicsIn(k), n = all.reduce((sum, k) => sum + DECKS[k].cards.length,
 mark($('shelf-' + k), `${n} cards`, all.reduce((sum, k) => sum + share(k) * DECKS[k].cards.length, 0) / n);
 }
 const begun = Object.keys(at).reverse().filter(k => DECKS[k] && at[k] > 0 && at[k] < DECKS[k].cards.length), some = g ? topicsIn(g) : [...begun, ...FIRST.filter(k => !begun.includes(k))].slice(0, 4);
-$('shelved').append(...$('topics').querySelectorAll('[id^=shelf-],[id^=deck-]')); $('decks').className = g && 'n' + some.length;
-$('decks').replaceChildren(...g ? some.map(k => { const e = document.createElement('div'); e.append($('deck-' + k), peek(k, at[k] || 0, some.length < 5 ? 5 : 3)); return e; }) : Object.keys(SHELVES).map(k => $('shelf-' + k)));
+$('shelved').append(...$('topics').querySelectorAll('[id^=shelf-],[id^=deck-]'));
+$('decks').replaceChildren(...g ? some.map(k => $('deck-' + k)) : Object.keys(SHELVES).map(k => $('shelf-' + k)));
 $('start-with').hidden = $('by-state').hidden = !!g;
 if (!g) { $('start-with').firstChild.textContent = begun.length ? 'Topics you started' : 'Good ones to start with'; if (begun.length) some.length = Math.min(some.length, Math.max(begun.length, 2)); $('start-with').lastChild.replaceChildren(...some.map(k => $('deck-' + k))); fifty(); }
 credits([...new Set([...(g ? [] : Object.values(SHELVES).map(x => x[1])), ...some.map(k => coverOf(DECKS[k]).photo)])].filter(Boolean));
 covers(); ahead(firsts(g ? topicsIn(g) : []));
 }
 const FIRST = ['parks', 'flags', 'sights', 'skylines'];
-function peek(k, from, n) {
-const e = document.createElement('div'), {cards} = DECKS[k], at = Math.max(0, Math.min(from, cards.length - n)); e.className = 'peek';
-for (const [i, c] of cards.slice(at, at + n).entries()) { const b = document.createElement('button'); b.type = 'button'; const say = () => { b.textContent = c.h; }; window.CARDS_IN ? say() : whenIn(say); b.addEventListener('click', () => { y = scrollY; learn(k, at + i); }); e.append(b); }
-return e;
-}
 let y = 0;
 function fifty() {
 if ($('fifty').firstChild) return;

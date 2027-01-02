@@ -172,7 +172,7 @@ header{grid-column:1/-1}
 @media(max-height:480px){#q{min-height:0}h2{font-size:var(--t-large)}#say{padding-top:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<link rel="stylesheet" href="home.css?v=4fb196d3">
+<link rel="stylesheet" href="home.css?v=3ebcafc0">
 <link rel="stylesheet" href="stats.css?v=c2aca2d7">
 <link rel="stylesheet" href="board.css?v=4066a6c4">
 <link rel="stylesheet" href="phone.css?v=98454f32">
@@ -186,9 +186,9 @@ header{grid-column:1/-1}
 <link rel="stylesheet" href="photos.css?v=6baad2e5">
 <link rel="stylesheet" href="play.css?v=de64d74d">
 <link rel="stylesheet" href="zoom.css?v=260da38c">
-<link rel="stylesheet" href="learn.css?v=9020a252">
+<link rel="stylesheet" href="learn.css?v=4aaac855">
 <link rel="stylesheet" href="account.css?v=48c34295">
-<link rel="stylesheet" href="tabs.css?v=7c898a90">
+<link rel="stylesheet" href="tabs.css?v=671cafb4">
 <link rel="stylesheet" href="welcome.css?v=7051005c">
 <link rel="stylesheet" href="hover.css?v=cc2b10f0">
 <link id="cities" rel="preload" as="fetch" fetchpriority="low" crossorigin href="cities.txt?v=a6baa1e6">
@@ -213,9 +213,10 @@ header{grid-column:1/-1}
 <link id="outlines" rel="idle" href="outlines.js?v=d9cde1e6">
 <link id="places" rel="later" href="places.txt?v=4524d61d">
 <script src="map.js?v=d4fe2d92"></script>
+<script src="art.js?v=0d16d2e3"></script>
 <script src="symbols.js?v=f12a2735"></script>
-<script src="welcome.js?v=5c7c3aec"></script>
-<script src="start.js?v=45b5a19f"></script>
+<script src="welcome.js?v=1ff3f9e8"></script>
+<script src="start.js?v=261f084c"></script>
 <script>
 // Nothing shows until START.draw() below has run, or the page would jump as it fills. The whole address is needed, since <base> would turn #level into another page's.
 { const e = document.createElement('link'); e.rel = 'expect'; e.blocking = 'render'; e.href = location.href.split('#')[0] + '#level'; document.head.append(e); }
@@ -225,7 +226,7 @@ header{grid-column:1/-1}
 <header><button id="back" class="bare arrow" hidden>Back</button><button id="group-back" class="bare arrow" type="button">Back</button><span id="step"></span><span id="score"></span><button id="login" type="button" aria-label="Sign in" title="Sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9.8" r="3"/><path d="M6.2 18.7a6.8 6.8 0 0 1 11.6 0"/></svg></button><button id="theme" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5a5.5 5.5 0 0 1 0 11z"/></svg></button></header>
 <div id="clock"><i></i></div>
 <section id="home"><div><h1>KnowMy50</h1></div><div class="row"><div id="try" hidden><div id="try-top"><span id="try-say" role="status"></span><span id="try-n"></span></div><h2 id="try-q"></h2><div id="try-picks"></div></div><div id="today">Today’s game<small id="today-note"></small></div><button id="daily" class="go">Play today’s game</button><p id="week" role="img" hidden></p><a id="app-store" href="https://apps.apple.com/us/app/knowmy50-us-geography-games/id6853277859"><img src="app-store.svg?v=5218887a" alt="Download on the App Store" width="120" height="40"></a><button id="get" hidden>Install the app</button><button id="learn">Learn the facts</button><button id="places-open">Places you’ve been</button><button id="stats-open">Your stats</button></div></section>
-<section id="lobby"><button id="day-fact" type="button"></button><button id="reading" type="button" hidden></button><div id="go-on"></div></section>
+<section id="lobby"><div id="popular"></div><button id="day-fact" type="button"></button><button id="reading" type="button" hidden></button><div id="go-on"></div></section>
 <section id="dare" hidden><h1 id="dare-title"></h1><p id="dare-text"></p><div class="row"><button id="dare-go" class="go"></button><button id="dare-home"></button></div></section>
 <section id="ask" hidden><h2 aria-level="1" id="q" aria-live="polite"></h2><img id="flag" alt="A state flag" hidden><figure id="shot" hidden><img id="view" alt="The photo to name"><figcaption id="maker"></figcaption></figure>
 <div id="picks" hidden></div><p id="source" hidden></p><form id="form"><input id="guess" aria-label="Your answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="skip" type="button">Skip</button></form>
@@ -292,8 +293,8 @@ header{grid-column:1/-1}
 <script fetchpriority="low" src="pin.js?v=ca0f615b"></script>
 <script fetchpriority="low" src="rounds.js?v=4fc265d1"></script>
 <script fetchpriority="low" src="mystery.js?v=302854fa"></script>
-<script fetchpriority="low" src="learn-page.js?v=7b556396"></script>
+<script fetchpriority="low" src="learn-page.js?v=3b8b7900"></script>
 <script fetchpriority="low" src="bank.js?v=53adff24"></script>
-<script fetchpriority="low" src="game.js?v=082365c3"></script>
+<script fetchpriority="low" src="game.js?v=bf4e5ed9"></script>
 <script fetchpriority="low" src="app.js?v=9ea31700"></script>
 </body></html>

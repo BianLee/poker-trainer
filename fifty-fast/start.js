@@ -1,5 +1,5 @@
 /* Draws the start page as the page is read, so it appears complete instead of in pieces. game.js needs all the question files, so it
-   takes over later: until then START remembers the last button pressed, and START.ready() presses it. Loaded in the head, after map.js and symbols.js. */
+   takes over later: until then START remembers the last button pressed, and START.ready() presses it. Loaded in the head, after map.js, art.js and symbols.js. */
 // The Practice cards: {key in MODES: [title, note]}. A new one needs a card here, a place in GROUPS and a symbol in symbols.js.
 const CARDS = {
   find: ['Find it on the map', 'Tap each state'],
@@ -40,53 +40,56 @@ const CARDS = {
   trivia: ['Trivia', 'Places, food, TV, history'],
   missed: ['Missed questions', '']
 };
-// The cards sit in groups, by what they are about: {key: [title, note, keys in CARDS]}. Each has a photo, photos/tile-<key>, .avif and .webp.
-// This or that is as wide as two groups on computers, so its photo is a wide one.
-const tile = g => g === 'duels' ? 'tile-pair' : 'tile-' + g;
-// Phones show the photos, with a group's cards one tap away; wider screens show every card under its group's photo. The photos are cut from public domain or CC0 pictures:
-// Devils Tower, Seattle, Mount Rainier, Mauna Loa, bison in Yellowstone and Bierstadt's Oregon Trail (credited in pictures.js),
-// and the University of Alabama stadium by Carol M. Highsmith, Library of Congress LCCN2011646779.
+// The popular modes at the top of the page. A tap starts one at once, against the clock and with no box first: {key in CARDS: [title, note]}.
+const POPULAR = {
+  all: ['Name 50 states', 'In three minutes'],
+  caps: ['Name 50 state capitals', '15 seconds each'],
+  flags: ['Name 50 state flags', '15 seconds each'],
+  find: ['Find states on the map', 'Tap each state']
+};
+// The cards sit in groups, by what they are about: {key: [title, note, keys in CARDS]}. Each has a drawing in art.js, and so has each popular mode.
+// Phones show the drawings, with a group's cards one tap away; wider screens show every card under its group's drawing.
 const GROUPS = {
   states: ['States', 'Map, capitals, lists', ['find', 'all', 'caps', 'domes', 'mystery', 'list']],
   photos: ['Identify', 'Flags, skylines, capitols', ['flags', 'shapes', 'skylines', 'sights', 'capitols', 'parks']],
-  cities: ['Cities and roads', 'Airports, drives, interstates', ['cities', 'pins', 'near', 'ranks', 'airports', 'area', 'drives', 'roads']],
+  cities: ['Cities and roads', 'Map, airports, drives', ['cities', 'pins', 'near', 'ranks', 'airports', 'area', 'drives', 'roads']],
   duels: ['This or that', 'Bigger or hotter?', Object.keys(CARDS).filter(k => k.startsWith('vs-'))],
   teams: ['Sports', 'Mascots and team names', ['schools', 'teams']],
   trivia: ['Trivia', 'Questions on anything', ['quick', 'trivia', 'missed']]
 };
-// The fact of the day, one for each day of the month: topic in learn.js, photo, and the card's headline there. They are written out here because learn.js
-// arrives after the page is drawn. Only photos in the public domain or CC0, which need no credit beside them; the card itself names the maker. Checked by facts.cjs.
-const DAY_FACTS = `parks|redwood|Redwood has the tallest trees on Earth
-extremes|newport|Rhode Island is the smallest state
-sights|state-WY|Devils Tower was the first national monument
-codes|sky2-atlanta|ATL is the busiest airport in the world
-made|lobster|Maine catches the most lobster
-parks|mauna-loa|Hawaii has the largest active volcano on Earth
-moments|sky-tucson|The O.K. Corral is in Tombstone, Arizona
-visits|hollywood|The Hollywood Sign was an ad for houses
-parks|voyageurs|Voyageurs is a park you see by boat
-only|alaska-check|Alaska and Russia are only about 50 miles apart
-crops|crop-honey|North Dakota makes the most honey
-outdoors|craters|Apollo astronauts trained at Craters of the Moon
-cities|sky-omaha|Omaha is in Nebraska, facing Iowa
-parks|carlsbad|Carlsbad Caverns has a room almost 4,000 feet long
-sights|sky-seattle|The Space Needle was built for a world’s fair
-history|st-helens|Mount St. Helens blew its top in Washington
-made|maple|More than half of US maple syrup is from Vermont
-parks|katmai|Katmai is where bears catch salmon at a waterfall
-capitals|sky-miami|Florida’s capital is Tallahassee
-outdoors|walden|Thoreau spent two years at Walden Pond
-parks|mammoth-cave|Mammoth Cave is the longest known cave on Earth
-sights|state-NJ|Atlantic City built the first boardwalk
-crops|crop-orange|California now grows more oranges than Florida
-history|apollo|Apollo 11 left from Florida
-parks|state-WA|Mount Rainier has more ice than any other peak in the lower 48
-visits|pentagon|The Pentagon is in Virginia, not Washington
-outdoors|state-FL|A road over the sea leads to Key West
-events|sky2-boise|Boise State plays football on a blue field
-parks|great-basin|Great Basin has some of the oldest trees on Earth
-only|also-MI|Lake Superior is the largest Great Lake
-parks|badlands|The Badlands are in South Dakota`.split('\n').map(l => l.split('|'));
+// The fact of the day, one for each day of the month: topic in learn.js, the state drawn beside it, and the card's headline there. They are written out
+// here because learn.js arrives after the page is drawn. Checked by front.cjs.
+const DAY_FACTS = `parks|CA|Redwood has the tallest trees on Earth
+extremes|RI|Rhode Island is the smallest state
+sights|WY|Devils Tower was the first national monument
+codes|GA|ATL is the busiest airport in the world
+made|ME|Maine catches the most lobster
+parks|HI|Hawaii has the largest active volcano on Earth
+moments|AZ|The O.K. Corral is in Tombstone, Arizona
+visits|CA|The Hollywood Sign was an ad for houses
+parks|MN|Voyageurs is a park you see by boat
+only|AK|Alaska and Russia are only about 50 miles apart
+crops|ND|North Dakota makes the most honey
+outdoors|ID|Apollo astronauts trained at Craters of the Moon
+cities|NE|Omaha is in Nebraska, facing Iowa
+parks|NM|Carlsbad Caverns has a room almost 4,000 feet long
+sights|WA|The Space Needle was built for a world’s fair
+history|WA|Mount St. Helens blew its top in Washington
+made|VT|More than half of US maple syrup is from Vermont
+parks|AK|Katmai is where bears catch salmon at a waterfall
+capitals|FL|Florida’s capital is Tallahassee
+outdoors|MA|Thoreau spent two years at Walden Pond
+parks|KY|Mammoth Cave is the longest known cave on Earth
+sights|NJ|Atlantic City built the first boardwalk
+crops|CA|California now grows more oranges than Florida
+history|FL|Apollo 11 left from Florida
+parks|WA|Mount Rainier has more ice than any other peak in the lower 48
+visits|VA|The Pentagon is in Virginia, not Washington
+outdoors|FL|A road over the sea leads to Key West
+events|ID|Boise State plays football on a blue field
+parks|NV|Great Basin has some of the oldest trees on Earth
+only|MI|Lake Superior is the largest Great Lake
+parks|SD|The Badlands are in South Dakota`.split('\n').map(l => l.split('|'));
 const FACT = DAY_FACTS[new Date().getDate() - 1];
 const START = (() => {
   const $ = id => document.getElementById(id), EPOCH = Date.UTC(2026, 11, 27) / 864e5;   // daily game number 1
@@ -121,7 +124,7 @@ const START = (() => {
     $('week').innerHTML = week.map(d => { const t = new Date(Date.now() - (now - d) * one); return `<span class="${got(d) ? 'done' : ''}"><i>${got(d) ? TICK : ''}</i>${'SMTWTFS'[t.getDay()]}</span>`; }).join('');
     $('week').setAttribute('aria-label', `${week.filter(got).length} of the last ${week.length} daily games played`);
     const rows = [left && ['mode-missed', 'missed', 'Missed questions', `${left} to retry`], reading && ['reading', 'learn', reading[1], `Card ${reading[2]} of ${reading[3]}`]].filter(Boolean), own = rows.length || recent.length;
-    for (const k of [...recent, 'find', 'flags', 'cities', 'skylines']) if (rows.length < 3 && CARDS[k] && !rows.some(r => r[1] === k)) rows.push(['mode-' + k, k, ...CARDS[k]]);
+    for (const k of [...recent, 'cities', 'skylines', 'pins']) if (rows.length < 3 && CARDS[k] && !rows.some(r => r[1] === k)) rows.push(['mode-' + k, k, ...CARDS[k]]);
     $('go-on').innerHTML = `<h3 aria-level="2">${own ? 'Keep going' : 'Good ones to start with'}</h3><div>${rows.map(([id, sym, title, note]) => `<button type="button" data-for="${id}">${symbol(sym)}${title}<small>${note}</small></button>`).join('')}</div>`;
     for (const k in CARDS) { const e = $('mode-' + k)?.querySelector('.top'); if (e) e.textContent = tops[k] ? `Best ${tops[k]}` : ''; }
   }
@@ -134,7 +137,6 @@ const START = (() => {
 
   function open(g) {
     for (const e of $('practice').children) e.classList.toggle('in', e.dataset.in === g);
-    const img = $('practice').querySelector('.in img'); if (!img.src) img.src = $('groups').querySelector(`[data-open=${g}] img`).src || `photos/${tile(g)}.${PHOTO_TYPE}`;
     $('group-name').textContent = GROUPS[g][0]; root.dataset.group = g; scrollTo(0, 0); $('group-name').focus({preventScroll: true});
   }
   let at = 0;   // how far down the start page the open group was
@@ -155,18 +157,13 @@ const START = (() => {
   // Going back from a round, or from its result, returns to its group, or on wider screens to the same place on the page.
   let y = 0; addEventListener('click', () => { if (document.body.classList.contains('home')) y = scrollY; }, true);
   const reopen = () => { if (!phone.matches) scrollTo(0, y); else if (from) open(from); };
-  const cover = ([title, note]) => `<img alt="" decoding="sync"><span>${title}<small>${note}</small></span>`;
-  // The game's files come before the photos: on a slow phone the page shows in half the time that way, and answers taps sooner. Then
-  // the photos on the screen, and after those the ones further down. From the second visit on they are saved (sw.js) and show at once.
-  let shown;
-  const cards = () => [$('day-fact'), ...$(phone.matches ? 'groups' : 'practice').children].filter(e => !e.querySelector('img').src), near = e => e.getBoundingClientRect().top < innerHeight;
-  const photo = e => { const img = e.querySelector('img'); img.src = `photos/${e.id ? FACT[1] : tile(e.dataset.open || e.dataset.in)}.${PHOTO_TYPE}`; return img.decode().catch(() => {}); };
-  const photos = () => { shown = Promise.all(cards().filter(near).map(photo)); shown.then(() => cards().forEach(photo)); };
+  const cover = (k, [title, note]) => `${artOf(k)}<span>${title}<small>${note}</small></span>`, color = k => `style="background:${ART[k][0]}"`;
+  const GO = '<svg class="now" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg>';   // these start at once
   function drawGroups() {
-    $('groups').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<button data-open="${g}">${cover(group)}</button>`).join('');
-    $('practice').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<section data-in="${g}"><h3 aria-level="2">${cover(group)}</h3><div>${group[2].map(k => button('mode-' + k, ...CARDS[k])).join('')}</div></section>`).join('');
-    $('day-fact').innerHTML = cover(['', '']); $('day-fact').querySelector('span').innerHTML = `<small>Fact of the day</small>${FACT[2]}`;
-    if (navigator.serviceWorker?.controller) photos();
+    $('groups').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<button data-open="${g}" ${color(g)}>${cover(g, group)}</button>`).join('');
+    $('practice').innerHTML = Object.entries(GROUPS).map(([g, group]) => `<section data-in="${g}"><h3 aria-level="2" ${color(g)}>${cover(g, group)}</h3><div>${group[2].map(k => button('mode-' + k, ...CARDS[k])).join('')}</div></section>`).join('');
+    $('popular').innerHTML = `${art()}<h3 aria-level="2">Popular</h3><div>${Object.entries(POPULAR).map(([k, words]) => `<button type="button" id="now-${k}" ${color(k)}>${cover(k, words)}${GO}</button>`).join('')}</div>`;
+    $('day-fact').innerHTML = `<span><small>Fact of the day</small>${FACT[2]}</span>${stateArt(FACT[1])}`;
     $('tabs').innerHTML = '<b>KnowMy50</b>' + Object.entries(TABS).map(([k, [title, sym]]) => `<button data-tab="${k}">${symbol(sym)}${title}</button>`).join('');
     $('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { at = scrollY; open(b.dataset.open); } });
     $('tabs').addEventListener('click', e => {
@@ -174,7 +171,7 @@ const START = (() => {
       if (k === 'home' && document.body.classList.contains('home')) { close(); pressed = ''; scrollTo(0, 0); } else $(TABS[k][2]).click();
     });
     $('group-back').addEventListener('click', () => { close(); scrollTo(0, at); });
-    phone.addEventListener('change', () => { close(); photos(); if (document.body.classList.contains('home')) player(load('missed-left', 0)); });   // a phone turned on its side has room for every card
+    phone.addEventListener('change', () => { close(); if (document.body.classList.contains('home')) player(load('missed-left', 0)); });   // a phone turned on its side has room for every card
     view('home');
   }
   function draw() {
@@ -195,7 +192,7 @@ const START = (() => {
     $('login').addEventListener('click', () => account ? account() : wanted = true);
   }
   function ready() {
-    photos(); delete root.dataset.going;
+    delete root.dataset.going;
     removeEventListener('click', press); $('dare').style.visibility = '';
     if (pressed) $(pressed)?.click();
   }
@@ -219,5 +216,5 @@ const START = (() => {
   const opens = location.hash.match(/^#open=(learn|places|stats)$/)?.[1] || own;
   if (TABS[opens]) pressed = TABS[opens][2]; else if (own && again) pressed = own;
   if (pressed) root.dataset.going = own && again ? 'again' : '';
-  return {stays: !!(own && pressed), get wants() { return pressed; }, get card() { return card; }, today, player, draw, ready, shown: () => shown, login, who, view, reopen, closer};
+  return {stays: !!(own && pressed), get wants() { return pressed; }, get card() { return card; }, today, player, draw, ready, login, who, view, reopen, closer};
 })();

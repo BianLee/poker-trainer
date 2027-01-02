@@ -71,7 +71,7 @@ learnPage.coversAhead();
 const whenIdle = job => window.requestIdleCallback ? requestIdleCallback(job) : setTimeout(job, 100);
 const inTurn = jobs => jobs.length && whenIdle(() => { const until = performance.now() + 10; do jobs.shift()(); while (jobs.length && performance.now() < until); inTurn(jobs); });
 const draws = () => AHEAD.map(k => () => upcoming(k)), idle = () => inTurn([...draws(), preload]);
-const prepare = () => inTurn([() => { prepared = true; }, loadSpots, ...varied(), ...rounds.parts, ...draws(), () => START.shown().then(preload), loadOutlines, ...DUELS.parts, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]);
+const prepare = () => inTurn([() => { prepared = true; }, loadSpots, ...varied(), ...rounds.parts, ...draws(), preload, loadOutlines, ...DUELS.parts, () => { if (!short && !navigator.connection?.saveData && load('daily', null)?.day !== today()) ahead(dailySet(today()).filter(pictureOf)); }, KNOWN, EVERY, Stats.prepare, () => { warm = true; if (!$('home').hidden) countMissed(); }]);
 const loadVariety = once(() => new Promise(done => { const e = document.createElement('script'); e.src = $('variety').href; e.onload = () => { vary(); Stats.renew(); done(); }; e.onerror = done; document.head.append(e); }));
 const pictures = c => [...(PHOTOS[c.photo] ? [{photo: c.photo}] : []), ...ids(c.flags || c.state).map(flag => ({flag}))];
 const whenIn = job => document.addEventListener('cards-in', job, {once: true});
@@ -449,7 +449,7 @@ if (c.pick) {
 const e = $('say'), text = e.textContent; e.textContent = ''; const room = e.offsetHeight + 1; e.textContent = text;
 for (const [from, to] of right ? [[`${c.a} in `, 'Right in ']] : [[`It was ${c.a}. `, ''], ['It was ', '']]) if (e.offsetHeight > room) e.textContent = e.textContent.replace(from, to);
 }
-const pause = right && !c.miles && !c.pin ? (c.pick || c.tap ? 250 : 400) : c.list ? 2500 : c.rank || (c.pin || c.near) && !right ? 1800 : 1200;
+const pause = c.list ? 2500 : 1800;
 keep(); wait = setTimeout(() => { next(); moved = performance.now(); }, pause);
 }
 let moved = -1e9;
@@ -687,6 +687,7 @@ if (!levels) { if (MODES[k]) card.addEventListener('click', () => start(k)); els
 card.addEventListener('click', () => ask(CARDS[k][0], levels.map((mode, i) => [['level-easy', 'level-hard'][i], ['Easy', 'Hard'][i], MODES[mode][1], () => start(mode)])));
 }
 for (const e of [...$('practice').children]) if (!e.querySelector('button')) { $('groups').querySelector(`[data-open=${e.dataset.in}]`).remove(); e.remove(); }
+for (const k in POPULAR) $('now-' + k).addEventListener('click', () => start(k));
 START.closer($('level'), 'level-close');
 $('level').addEventListener('click', e => { if (e.target === $('level')) $('level').close(); });
 $('daily').addEventListener('click', () => start('daily'));
@@ -742,5 +743,5 @@ if (START.wants === 'places-open') await loadSoon();
 dare() || home();
 START.ready();
 loadSoon();
-START.shown().then(loadVariety).then(prepare);
+loadVariety().then(prepare);
 })();

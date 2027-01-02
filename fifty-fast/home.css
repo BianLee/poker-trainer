@@ -9,4 +9,4 @@
 #about{display:none}.home #about{display:block;grid-area:5/1/6/-1;margin-top:16px;padding:20px 16px;border-radius:var(--r-box);background:var(--fill);box-shadow:var(--lift)}
 #about h2{margin-bottom:12px}#about h3{margin:0 0 4px}#about :is(p,ul){margin-bottom:16px}#about :is(p,div){break-inside:avoid}@media(min-width:900px){.home #about{columns:2;column-gap:48px}#about h2{column-span:all}}#about a{color:inherit}#about #about-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0}#about #about-links a{margin:0}
 #about ul{margin:0 0 16px;padding-left:20px}#about li{display:list-item;padding:0;border:0}#about li+li{margin-top:4px}
-@media(max-width:600px){.home #about{grid-row:8;margin-top:12px}[data-group] .home #about{display:none}}
+@media(max-width:600px){.home #about{grid-row:9;margin-top:12px}[data-group] .home #about{display:none}}

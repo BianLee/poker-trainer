@@ -38,7 +38,7 @@ const welcome = (() => {
     for (const o of $('try-picks').children) if (o.textContent === a) o.className = 'right';
     $('try-picks').className = 'seen';
     $('try-say').textContent = ok ? `✓ ${a} in ${t.toFixed(1)} seconds` : `✗ It was ${a}`;
-    wait = setTimeout(() => { wait = 0; i++; i < ASKS.length ? ask() : done(); }, ok ? 250 : 1200);   // as in settle() in game.js
+    wait = setTimeout(() => { wait = 0; i++; i < ASKS.length ? ask() : done(); }, 1800);   // as in settle() in game.js
     light(ok);
   }
   function done() {
